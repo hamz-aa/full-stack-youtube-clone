@@ -1,7 +1,9 @@
 import { SearchOutlined, VideoCallOutlined } from "@mui/icons-material";
 import AccountCircleOutlined from "@mui/icons-material/AccountCircleOutlined";
 import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import api, { setAccessToken } from "../api";
+import { logout } from "../redux/userSlice";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import Upload from "./Upload";
@@ -83,6 +85,18 @@ const Navbar = () => {
   const [query, setQuery] = useState("");
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout");
+    } catch (error) {
+      console.log(error);
+    }
+    setAccessToken(null);
+    dispatch(logout());
+    navigate("/");
+  };
 
   return (
     <>
@@ -103,6 +117,7 @@ const Navbar = () => {
               />
               <Avatar src={currentUser.img || "/assets/no-profile.jpg"} />
               {currentUser.name}
+              <Button onClick={handleLogout}>LOGOUT</Button>
             </User>
           ) : (
             <Link to="signin" style={{ textDecoration: "none" }}>

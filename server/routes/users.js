@@ -8,29 +8,42 @@ import {
   unsubscribe,
   update,
 } from "../controllers/user.js";
-import { verifyToken } from "../verifyToken.js";
+import { requireAuth } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { idParams } from "../validators/common.js";
+import { updateUserBody } from "../validators/auth.js";
+import { videoIdParams } from "../validators/user.js";
 
 const router = express.Router();
 
-// UPDATE
-router.put("/:id", verifyToken, update);
+router.put(
+  "/:id",
+  requireAuth,
+  validate({ params: idParams, body: updateUserBody }),
+  update
+);
+router.delete("/:id", requireAuth, validate({ params: idParams }), deleteUser);
+router.get("/find/:id", validate({ params: idParams }), getUser);
 
-// DELETE
-router.delete("/:id", verifyToken, deleteUser);
+router.put("/sub/:id", requireAuth, validate({ params: idParams }), subscribe);
+router.put(
+  "/unsub/:id",
+  requireAuth,
+  validate({ params: idParams }),
+  unsubscribe
+);
 
-// GET
-router.get("/find/:id", getUser);
-
-// SUBSCRIBE
-router.put("/sub/:id", verifyToken, subscribe);
-
-// UNSUBSCRIBE
-router.put("/unsub/:id", verifyToken, unsubscribe);
-
-// LIKE
-router.put("/like/:videoId", verifyToken, like);
-
-// DISLIKE
-router.put("/dislike/:videoId", verifyToken, dislike);
+router.put(
+  "/like/:videoId",
+  requireAuth,
+  validate({ params: videoIdParams }),
+  like
+);
+router.put(
+  "/dislike/:videoId",
+  requireAuth,
+  validate({ params: videoIdParams }),
+  dislike
+);
 
 export default router;

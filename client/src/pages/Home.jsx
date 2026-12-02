@@ -17,12 +17,13 @@ const Home = ({ type }) => {
 
   useEffect(() => {
     const fetchVideos = async () => {
-      const res = await api.get(`/videos/${type}`, {
-        withCredentials: true,
-        credentials: "include",
-      });
-
-      setVideos(res.data);
+      try {
+        const res = await api.get(`/videos/${type}`);
+        setVideos(res.data);
+      } catch {
+        // e.g. Subscriptions while signed out (401): show an empty list.
+        setVideos([]);
+      }
     };
     fetchVideos();
   }, [type]);

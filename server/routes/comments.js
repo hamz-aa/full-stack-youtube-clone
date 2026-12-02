@@ -4,17 +4,33 @@ import {
   deleteComment,
   getComments,
 } from "../controllers/comment.js";
-import { verifyToken } from "../verifyToken.js";
+import { requireAuth } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { idParams } from "../validators/common.js";
+import {
+  commentsParams,
+  commentsQuery,
+  createCommentBody,
+} from "../validators/comment.js";
 
 const router = express.Router();
 
-// ADD COMMENTS
-router.post("/", verifyToken, addComment);
-
-// DELETE COMMENTS
-router.delete("/:id", verifyToken, deleteComment);
-
-// GET ALL COMMENTS
-router.get("/:videoId", getComments);
+router.post(
+  "/",
+  requireAuth,
+  validate({ body: createCommentBody }),
+  addComment
+);
+router.delete(
+  "/:id",
+  requireAuth,
+  validate({ params: idParams }),
+  deleteComment
+);
+router.get(
+  "/:videoId",
+  validate({ params: commentsParams, query: commentsQuery }),
+  getComments
+);
 
 export default router;

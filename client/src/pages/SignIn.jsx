@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import api from "../api";
+import api, { setAccessToken } from "../api";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import styled from "styled-components";
@@ -80,15 +80,9 @@ const SignIn = () => {
     e.preventDefault();
     dispatch(loginStart());
     try {
-      const res = await api.post(
-        `/auth/signin`,
-        {
-          name,
-          password,
-        },
-        { withCredentials: true, credentials: "include" }
-      );
-      dispatch(loginSuccess(res.data));
+      const res = await api.post("/auth/signin", { name, password });
+      setAccessToken(res.data.accessToken);
+      dispatch(loginSuccess(res.data.user));
       navigate("/");
     } catch (error) {
       dispatch(loginFailure());
@@ -98,21 +92,13 @@ const SignIn = () => {
   const signInWithGoogle = async () => {
     dispatch(loginStart());
     signInWithPopup(auth, provider)
-      .then((res) => {
-        api
-          .post(
-            "/auth/google",
-            {
-              name: res.user.displayName,
-              email: res.user.email,
-              img: res.user.photoURL,
-            },
-            { withCredentials: true, credentials: "include" }
-          )
-          .then((res) => {
-            dispatch(loginSuccess(res.data));
-            navigate("/");
-          });
+      .then(async (res) => {
+        // The server verifies this Firebase ID token before trusting the email.
+        const idToken = await res.user.getIdToken();
+        const server = await api.post("/auth/google", { idToken });
+        setAccessToken(server.data.accessToken);
+        dispatch(loginSuccess(server.data.user));
+        navigate("/");
       })
       .catch((err) => {
         dispatch(loginFailure());

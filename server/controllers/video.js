@@ -1,122 +1,106 @@
-import { createError } from "../error.js";
-import User from "../models/User.js";
 import Video from "../models/Video.js";
+import Comment from "../models/Comment.js";
+import User from "../models/User.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { createError } from "../utils/httpError.js";
+import { escapeRegex } from "../utils/escapeRegex.js";
+import { paginate } from "../utils/pagination.js";
 
-export const addVideo = async (req, res, next) => {
-  const newVideo = new Video({ userId: req.user.id, ...req.body });
-  try {
-    const savedVideo = await newVideo.save();
-    res.status(200).json(savedVideo);
-  } catch (error) {
-    console.log(error);
-    next(error);
+// Loads a video and makes sure the caller owns it.
+const findOwned = async (req, action) => {
+  const video = await Video.findById(req.params.id);
+  if (!video) throw createError(404, "Video not found!");
+  if (video.userId !== req.user.id) {
+    throw createError(403, `You can ${action} only your video!`);
   }
+  return video;
 };
 
-export const updateVideo = async (req, res, next) => {
-  try {
-    const video = await Video.findById(req.params.id);
-    if (!video) return next(createError(404, "Video not found!"));
-    if (req.user.id === video.userId) {
-      await Video.findByIdAndUpdate(
-        req.params.id,
-        { $set: req.body },
-        { new: true }
-      );
-      res.status(200).json(updateVideo);
-    } else {
-      return next(createError(403, "You can update only your video!"));
-    }
-  } catch (error) {
-    next(error);
-  }
-};
+export const addVideo = asyncHandler(async (req, res) => {
+  const video = await Video.create({ ...req.body, userId: req.user.id });
+  res.status(201).json(video);
+});
 
-export const deleteVideo = async (req, res, next) => {
-  try {
-    const video = await Video.findById(req.params.id);
-    if (!video) return next(createError(404, "Video not found!"));
-    if (req.user.id === video.userId) {
-      await Video.findByIdAndDelete(req.params.id);
-      res.status(200).json("Video deleted successfully!");
-    } else {
-      return next(createError(403, "You can deleted only your video!"));
-    }
-  } catch (error) {
-    next(error);
-  }
-};
+export const updateVideo = asyncHandler(async (req, res) => {
+  await findOwned(req, "update");
+  const video = await Video.findByIdAndUpdate(
+    req.params.id,
+    { $set: req.body },
+    { new: true, runValidators: true }
+  );
+  res.status(200).json(video);
+});
 
-export const getVideo = async (req, res, next) => {
-  try {
-    const video = await Video.findById(req.params.id);
-    res.status(200).json(video);
-  } catch (error) {
-    next(error);
-  }
-};
+export const deleteVideo = asyncHandler(async (req, res) => {
+  await findOwned(req, "delete");
+  await Promise.all([
+    Video.findByIdAndDelete(req.params.id),
+    Comment.deleteMany({ videoId: req.params.id }),
+  ]);
+  res.status(200).json({ message: "Video deleted successfully!" });
+});
 
-export const addView = async (req, res, next) => {
-  try {
-    await Video.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } });
-    res.status(200).json("Views has been increased!");
-  } catch (error) {
-    next(error);
-  }
-};
+export const getVideo = asyncHandler(async (req, res) => {
+  const video = await Video.findById(req.params.id);
+  if (!video) throw createError(404, "Video not found!");
+  res.status(200).json(video);
+});
 
-export const trend = async (req, res, next) => {
-  try {
-    const videos = await Video.find().sort({ views: -1 });
-    res.status(200).json(videos);
-  } catch (error) {
-    next(error);
-  }
-};
+export const addView = asyncHandler(async (req, res) => {
+  const video = await Video.findByIdAndUpdate(
+    req.params.id,
+    { $inc: { views: 1 } },
+    { new: true }
+  );
+  if (!video) throw createError(404, "Video not found!");
+  res.status(200).json({ views: video.views });
+});
 
-export const random = async (req, res, next) => {
-  try {
-    const videos = await Video.aggregate([{ $sample: { size: 40 } }]);
-    res.status(200).json(videos);
-  } catch (error) {
-    next(error);
-  }
-};
+export const trend = asyncHandler(async (req, res) => {
+  const { skip, limit } = paginate(req.valid.query);
+  const videos = await Video.find()
+    .sort({ views: -1, createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+  res.status(200).json(videos);
+});
 
-export const subscribed = async (req, res, next) => {
-  try {
-    const user = await User.findById(req.user.id);
-    const subscribedChannels = user.subscribedUsers;
+export const random = asyncHandler(async (req, res) => {
+  const { limit } = paginate(req.valid.query);
+  const videos = await Video.aggregate([{ $sample: { size: limit } }]);
+  res.status(200).json(videos);
+});
 
-    const list = await Promise.all(
-      subscribedChannels.map((channelId) => {
-        return Video.find({ userId: channelId });
-      })
-    );
-    res.status(200).json(list.flat().sort((a, b) => b.createdAt - a.createdAt));
-  } catch (error) {
-    next(error);
-  }
-};
+export const subscribed = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user.id).select("subscribedUsers");
+  if (!user) throw createError(401, "You are not authenticated!");
 
-export const getByTags = async (req, res, next) => {
-  const tags = req.query.tags.split(",");
-  try {
-    const videos = await Video.find({ tags: { $in: tags } }).limit(20);
-    res.status(200).json(videos);
-  } catch (error) {
-    next(error);
-  }
-};
+  const { skip, limit } = paginate(req.valid.query);
+  const videos = await Video.find({ userId: { $in: user.subscribedUsers } })
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+  res.status(200).json(videos);
+});
 
-export const getBySearch = async (req, res, next) => {
-  const query = req.query.q;
-  try {
-    const videos = await Video.find({
-      title: { $regex: query, $options: "i" },
-    }).limit(40);
-    res.status(200).json(videos);
-  } catch (error) {
-    next(error);
-  }
-};
+export const getByTags = asyncHandler(async (req, res) => {
+  const { tags, ...page } = req.valid.query;
+  const { skip, limit } = paginate(page);
+  const videos = await Video.find({ tags: { $in: tags } })
+    .sort({ views: -1 })
+    .skip(skip)
+    .limit(limit);
+  res.status(200).json(videos);
+});
+
+export const getBySearch = asyncHandler(async (req, res) => {
+  const { q, ...page } = req.valid.query;
+  const { skip, limit } = paginate(page);
+  const videos = await Video.find({
+    title: { $regex: escapeRegex(q), $options: "i" },
+  })
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+  res.status(200).json(videos);
+});
