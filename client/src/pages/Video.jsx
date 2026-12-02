@@ -142,7 +142,8 @@ const Video = () => {
           `/users/find/${videoRes.data.userId}`,
           { withCredentials: true, credentials: "include" }
         );
-        currentVideo && (await api.put(`/videos/view/${currentVideo?._id}`));
+        // Fire and forget: the server rate-limits views per client and video.
+        api.put(`/videos/view/${videoRes.data._id}`).catch(() => {});
         setChannel(channelRes.data);
         dispatch(fetchSuccess(videoRes.data));
       } catch (error) {
@@ -154,47 +155,22 @@ const Video = () => {
   }, [path]);
 
   const handleLike = async () => {
-    await api.put(`/users/like/${currentUser?._id}`, {
-      withCredentials: true,
-      credentials: "include",
-      headers: {
-        Authorization: `Bearer ${currentUser.token}`,
-        "Content-Type": "application/json",
-      },
-    });
-    dispatch(like(currentUser?._id));
+    if (!currentUser) return;
+    await api.put(`/users/like/${currentVideo._id}`);
+    dispatch(like(currentUser._id));
   };
 
   const handleDislike = async () => {
-    await api.put(`/users/dislike/${currentUser._id}`, {
-      withCredentials: true,
-      credentials: "include",
-      headers: {
-        Authorization: `Bearer ${currentUser.token}`,
-        "Content-Type": "application/json",
-      },
-    });
+    if (!currentUser) return;
+    await api.put(`/users/dislike/${currentVideo._id}`);
     dispatch(dislike(currentUser._id));
   };
 
   const handleSub = async () => {
+    if (!currentUser) return;
     currentUser.subscribedUsers.includes(channel._id)
-      ? await api.put(`/users/unsub/${channel._id}`, {
-          withCredentials: true,
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${currentUser.token}`,
-            "Content-Type": "application/json",
-          },
-        })
-      : await api.put(`/users/sub/${channel._id}`, {
-          withCredentials: true,
-          credentials: "include",
-          headers: {
-            Authorization: `Bearer ${currentUser.token}`,
-            "Content-Type": "application/json",
-          },
-        });
+      ? await api.put(`/users/unsub/${channel._id}`)
+      : await api.put(`/users/sub/${channel._id}`);
     dispatch(subscription(channel._id));
   };
 
@@ -216,7 +192,7 @@ const Video = () => {
           </Info>
           <Buttons>
             <Button onClick={handleLike}>
-              {currentVideo?.likes?.includes(currentUser._id) ? (
+              {currentVideo?.likes?.includes(currentUser?._id) ? (
                 <ThumbUp />
               ) : (
                 <ThumbUpOutlined />
@@ -224,7 +200,7 @@ const Video = () => {
               {currentVideo?.likes?.length}
             </Button>
             <Button onClick={handleDislike}>
-              {currentVideo?.dislikes?.includes(currentUser._id) ? (
+              {currentVideo?.dislikes?.includes(currentUser?._id) ? (
                 <ThumbDown />
               ) : (
                 <ThumbDownOffAltOutlined />
@@ -248,7 +224,7 @@ const Video = () => {
               <ChannelCounter>
                 {channel?.subscribers} subscribers
               </ChannelCounter>
-              <Description>{currentVideo?.desc}</Description>
+              <Description>{currentVideo?.description}</Description>
             </ChannelDetail>
           </ChannelInfo>
           <Subscribe onClick={handleSub}>

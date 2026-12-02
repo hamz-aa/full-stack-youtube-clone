@@ -24,20 +24,16 @@ export const videoSlice = createSlice({
     like: (state, action) => {
       if (!state.currentVideo.likes.includes(action.payload)) {
         state.currentVideo.likes.push(action.payload);
-        state.currentVideo.dislikes.splice(
-          state.currentVideo.dislikes.findIndex(
-            (userId) => userId === action.payload
-          )
+        state.currentVideo.dislikes = state.currentVideo.dislikes.filter(
+          (userId) => userId !== action.payload
         );
       }
     },
     dislike: (state, action) => {
       if (!state.currentVideo.dislikes.includes(action.payload)) {
         state.currentVideo.dislikes.push(action.payload);
-        state.currentVideo.likes.splice(
-          state.currentVideo.likes.findIndex(
-            (userId) => userId === action.payload
-          )
+        state.currentVideo.likes = state.currentVideo.likes.filter(
+          (userId) => userId !== action.payload
         );
       }
     },
