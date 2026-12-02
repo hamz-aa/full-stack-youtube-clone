@@ -1,47 +1,31 @@
-import express from "express";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
-import userRoute from "./routes/users.js";
-import videoRoute from "./routes/videos.js";
-import commentRoute from "./routes/comments.js";
-import authRoute from "./routes/auth.js";
-import cookieParser from "cookie-parser";
-import cors from "cors";
+import { env } from "./config/env.js";
+import { createApp } from "./app.js";
 
-const app = express();
-dotenv.config();
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled rejection:", reason);
+});
+process.on("uncaughtException", (err) => {
+  console.error("Uncaught exception:", err);
+  process.exit(1);
+});
 
-const connect = () => {
-  mongoose
-    .connect(process.env.MONGO)
-    .then(() => console.log("connected to db"))
-    .catch((err) => {
-      throw err;
-    });
-};
+try {
+  await mongoose.connect(env.MONGO, { serverSelectionTimeoutMS: 5000 });
+  console.log("connected to db");
+} catch (err) {
+  console.error("Could not connect to MongoDB:", err.message);
+  process.exit(1);
+}
 
-app.use(cookieParser());
-app.use(express.json());
-app.use(cors({ origin: process.env.CLIENT_URL || true, credentials: true }));
+const server = createApp().listen(env.PORT, () => {
+  console.log(`server listening on port ${env.PORT}`);
+});
 
-app.use("/api/auth", authRoute);
-app.use("/api/users", userRoute);
-app.use("/api/videos", videoRoute);
-app.use("/api/comments", commentRoute);
-
-app.use((err, req, res, next) => {
-  const status = err.status || 500;
-  const message = err.message || "Something went wrong!";
-  return res.status(status).json({
-    success: false,
-    status,
-    message,
+const shutdown = () =>
+  server.close(async () => {
+    await mongoose.disconnect();
+    process.exit(0);
   });
-});
-
-const PORT = process.env.PORT || 8080;
-
-app.listen(PORT, () => {
-  connect();
-  console.log(`server listening on port ${PORT}`);
-});
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
