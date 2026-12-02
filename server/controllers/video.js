@@ -18,7 +18,7 @@ export const updateVideo = async (req, res, next) => {
     const video = await Video.findById(req.params.id);
     if (!video) return next(createError(404, "Video not found!"));
     if (req.user.id === video.userId) {
-      const updatedVideo = await Video.findByIdAndUpdate(
+      await Video.findByIdAndUpdate(
         req.params.id,
         { $set: req.body },
         { new: true }

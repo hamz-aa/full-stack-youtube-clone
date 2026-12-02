@@ -22,7 +22,7 @@ const connect = () => {
 
 app.use(cookieParser());
 app.use(express.json());
-app.use(cors({ origin: true, credentials: true }));
+app.use(cors({ origin: process.env.CLIENT_URL || true, credentials: true }));
 
 app.use("/api/auth", authRoute);
 app.use("/api/users", userRoute);
@@ -39,7 +39,9 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(8080, () => {
+const PORT = process.env.PORT || 8080;
+
+app.listen(PORT, () => {
   connect();
-  console.log("connected to server");
+  console.log(`server listening on port ${PORT}`);
 });
