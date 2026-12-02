@@ -1,100 +1,115 @@
-import User from "../models/User.js";
+import bcrypt from "bcryptjs";
+import User, { PUBLIC_FIELDS } from "../models/User.js";
 import Video from "../models/Video.js";
-import { createError } from "../error.js";
+import Comment from "../models/Comment.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { createError } from "../utils/httpError.js";
+import { clearRefreshCookie } from "../utils/tokens.js";
 
-export const update = async (req, res, next) => {
-  if (req.params.id === req.user.id) {
-    try {
-      const updatedUser = await User.findByIdAndUpdate(
-        req.params.id,
-        {
-          $set: req.body,
-        },
-        { new: true }
-      );
-      res.status(200).json(updatedUser);
-    } catch (error) {
-      next(error);
-    }
-  } else {
-    return next(createError(403, "You can update only your account!"));
+export const update = asyncHandler(async (req, res) => {
+  if (req.params.id !== req.user.id) {
+    throw createError(403, "You can update only your account!");
   }
-};
 
-export const deleteUser = async (req, res, next) => {
-  if (req.params.id === req.user.id) {
-    try {
-      await User.findByIdAndDelete(req.params.id);
-      res.status(200).json("User has been deleted!");
-    } catch (error) {
-      next(error);
-    }
-  } else {
-    return next(createError(403, "You can delete only your account!"));
+  const changes = { ...req.body };
+  const update = { $set: changes };
+  if (changes.password) {
+    changes.password = await bcrypt.hash(changes.password, 10);
+    // A new password signs the user out everywhere.
+    update.$inc = { tokenVersion: 1 };
   }
-};
 
-export const getUser = async (req, res, next) => {
-  try {
-    const user = await User.findById(req.params.id);
-    res.status(200).json(user);
-  } catch (error) {
-    next(error);
-  }
-};
+  const user = await User.findByIdAndUpdate(req.params.id, update, {
+    new: true,
+    runValidators: true,
+  });
+  if (!user) throw createError(404, "User not found!");
+  res.status(200).json(user);
+});
 
-export const subscribe = async (req, res, next) => {
-  try {
-    await User.findByIdAndUpdate(req.user.id, {
-      $push: { subscribedUsers: req.params.id },
-    });
-    await User.findByIdAndUpdate(req.params.id, {
-      $inc: { subscribers: 1 },
-    });
-    res.status(200).json("Subscribed successfully!");
-  } catch (error) {
-    next(error);
+export const deleteUser = asyncHandler(async (req, res) => {
+  if (req.params.id !== req.user.id) {
+    throw createError(403, "You can delete only your account!");
   }
-};
 
-export const unsubscribe = async (req, res, next) => {
-  try {
-    await User.findByIdAndUpdate(req.user.id, {
-      $pull: { subscribedUsers: req.params.id },
-    });
-    await User.findByIdAndUpdate(req.params.id, {
-      $inc: { subscribers: -1 },
-    });
-    res.status(200).json("Unsubscribed successfully!");
-  } catch (error) {
-    next(error);
-  }
-};
+  const user = await User.findByIdAndDelete(req.params.id);
+  if (!user) throw createError(404, "User not found!");
 
-export const like = async (req, res, next) => {
-  const id = req.user.id;
-  const videoId = req.params.videoId;
-  try {
-    await Video.findByIdAndUpdate(videoId, {
-      $addToSet: { likes: id },
-      $pull: { dislikes: id },
-    });
-    res.status(200).json("The video has been liked!");
-  } catch (error) {
-    next(error);
-  }
-};
+  // Keep counters and references consistent.
+  const videoIds = (
+    await Video.find({ userId: req.params.id }).select("_id")
+  ).map((v) => String(v._id));
+  await Promise.all([
+    User.updateMany(
+      { _id: { $in: user.subscribedUsers } },
+      { $inc: { subscribers: -1 } }
+    ),
+    User.updateMany(
+      { subscribedUsers: req.params.id },
+      { $pull: { subscribedUsers: req.params.id } }
+    ),
+    Video.deleteMany({ userId: req.params.id }),
+    Comment.deleteMany({
+      $or: [{ userId: req.params.id }, { videoId: { $in: videoIds } }],
+    }),
+  ]);
 
-export const dislike = async (req, res, next) => {
-  const id = req.user.id;
-  const videoId = req.params.videoId;
-  try {
-    await Video.findByIdAndUpdate(videoId, {
-      $addToSet: { dislikes: id },
-      $pull: { likes: id },
-    });
-    res.status(200).json("The video has been disliked!");
-  } catch (error) {
-    next(error);
+  clearRefreshCookie(res);
+  res.status(200).json({ message: "User has been deleted!" });
+});
+
+export const getUser = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id).select(PUBLIC_FIELDS);
+  if (!user) throw createError(404, "User not found!");
+  res.status(200).json(user);
+});
+
+export const subscribe = asyncHandler(async (req, res) => {
+  const targetId = req.params.id;
+  if (targetId === req.user.id) {
+    throw createError(400, "You cannot subscribe to yourself!");
   }
-};
+  if (!(await User.exists({ _id: targetId }))) {
+    throw createError(404, "User not found!");
+  }
+
+  // The filter makes this atomic: the counter moves only if the list changed.
+  const { modifiedCount } = await User.updateOne(
+    { _id: req.user.id, subscribedUsers: { $ne: targetId } },
+    { $addToSet: { subscribedUsers: targetId } }
+  );
+  if (modifiedCount === 1) {
+    await User.updateOne({ _id: targetId }, { $inc: { subscribers: 1 } });
+  }
+  res.status(200).json({ message: "Subscribed successfully!" });
+});
+
+export const unsubscribe = asyncHandler(async (req, res) => {
+  const targetId = req.params.id;
+  const { modifiedCount } = await User.updateOne(
+    { _id: req.user.id, subscribedUsers: targetId },
+    { $pull: { subscribedUsers: targetId } }
+  );
+  if (modifiedCount === 1) {
+    await User.updateOne(
+      { _id: targetId, subscribers: { $gt: 0 } },
+      { $inc: { subscribers: -1 } }
+    );
+  }
+  res.status(200).json({ message: "Unsubscribed successfully!" });
+});
+
+const react = (add, remove) =>
+  asyncHandler(async (req, res) => {
+    const id = req.user.id;
+    const video = await Video.findByIdAndUpdate(
+      req.params.videoId,
+      { $addToSet: { [add]: id }, $pull: { [remove]: id } },
+      { new: true }
+    );
+    if (!video) throw createError(404, "Video not found!");
+    res.status(200).json({ likes: video.likes, dislikes: video.dislikes });
+  });
+
+export const like = react("likes", "dislikes");
+export const dislike = react("dislikes", "likes");

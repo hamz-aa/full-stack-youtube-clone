@@ -11,38 +11,36 @@ import {
   trend,
   updateVideo,
 } from "../controllers/video.js";
-import { verifyToken } from "../verifyToken.js";
+import { requireAuth } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { viewLimiter } from "../middleware/rateLimiters.js";
+import { idParams } from "../validators/common.js";
+import {
+  createVideoBody,
+  feedQuery,
+  searchQuery,
+  tagsQuery,
+  updateVideoBody,
+} from "../validators/video.js";
 
 const router = express.Router();
 
-// CREATE VIDEO
-router.post("/", verifyToken, addVideo);
+router.post("/", requireAuth, validate({ body: createVideoBody }), addVideo);
+router.put(
+  "/:id",
+  requireAuth,
+  validate({ params: idParams, body: updateVideoBody }),
+  updateVideo
+);
+router.delete("/:id", requireAuth, validate({ params: idParams }), deleteVideo);
 
-// UPDATE VIDEO
-router.put("/:id", verifyToken, updateVideo);
+router.get("/find/:id", validate({ params: idParams }), getVideo);
+router.put("/view/:id", validate({ params: idParams }), viewLimiter, addView);
 
-// DELETE VIDEO
-router.delete("/:id", verifyToken, deleteVideo);
-
-// GET VIDEO
-router.get("/find/:id", getVideo);
-
-// INCREASE VIEWS
-router.put("/view/:id", addView);
-
-// GET TRENDING VIDEOS
-router.get("/trend", trend);
-
-// GET RANDOM VIDEOS
-router.get("/random", random);
-
-// GET SUBSCRIBED CHANNEL VIDEOS
-router.get("/sub", verifyToken, subscribed);
-
-// GET VIDEOS BY TAGS
-router.get("/tags", getByTags);
-
-// GET VIDEOS BY TITLE
-router.get("/search", getBySearch);
+router.get("/trend", validate({ query: feedQuery }), trend);
+router.get("/random", validate({ query: feedQuery }), random);
+router.get("/sub", requireAuth, validate({ query: feedQuery }), subscribed);
+router.get("/tags", validate({ query: tagsQuery }), getByTags);
+router.get("/search", validate({ query: searchQuery }), getBySearch);
 
 export default router;
