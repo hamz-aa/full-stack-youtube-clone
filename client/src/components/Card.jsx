@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import axios from "axios";
+import api from "../api";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
@@ -63,9 +63,7 @@ const Card = ({ type, video }) => {
 
   useEffect(() => {
     const fetchChannel = async () => {
-      const res = await axios.get(
-        `http://localhost:8080/api/users/find/${video.userId}`
-      );
+      const res = await api.get(`/users/find/${video.userId}`);
       setChannel(res.data);
     };
     fetchChannel();

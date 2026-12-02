@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useState } from "react";
 import styled from "styled-components";
-import axios from "axios";
+import api from "../api";
 import Card from "./Card";
 
 const Container = styled.div`
@@ -13,10 +13,10 @@ const Recommendation = ({ tags }) => {
 
   useEffect(() => {
     const fetchVideos = async () => {
-      const res = await axios.get(
-        `http://localhost:8080/api/videos/tags?tags=${tags}`,
-        { withCredentials: true, credentials: "include" }
-      );
+      const res = await api.get(`/videos/tags?tags=${tags}`, {
+        withCredentials: true,
+        credentials: "include",
+      });
       setVideos(res.data);
     };
     fetchVideos();

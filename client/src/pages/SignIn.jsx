@@ -1,10 +1,10 @@
 /* eslint-disable no-unused-vars */
-import axios from "axios";
+import api from "../api";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import styled from "styled-components";
 import { loginFailure, loginStart, loginSuccess } from "../redux/userSlice";
-import { auth, provider } from "../firebase";
+import { auth, provider, isFirebaseConfigured } from "../firebase";
 import { signInWithPopup } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
@@ -80,8 +80,8 @@ const SignIn = () => {
     e.preventDefault();
     dispatch(loginStart());
     try {
-      const res = await axios.post(
-        `http://localhost:8080/api/auth/signin`,
+      const res = await api.post(
+        `/auth/signin`,
         {
           name,
           password,
@@ -99,9 +99,9 @@ const SignIn = () => {
     dispatch(loginStart());
     signInWithPopup(auth, provider)
       .then((res) => {
-        axios
+        api
           .post(
-            "http://localhost:8080/api/auth/google",
+            "/auth/google",
             {
               name: res.user.displayName,
               email: res.user.email,
@@ -135,7 +135,13 @@ const SignIn = () => {
         />
         <Button onClick={handleLogin}>Sign In</Button>
         <Title>or</Title>
-        <Button onClick={signInWithGoogle}>Sign In with Google</Button>
+        <Button
+          onClick={signInWithGoogle}
+          disabled={!isFirebaseConfigured}
+          title={isFirebaseConfigured ? "" : "Firebase is not configured"}
+        >
+          Sign In with Google
+        </Button>
         <Title>or</Title>
         <Input
           placeholder="username"

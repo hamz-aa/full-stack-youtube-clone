@@ -2,7 +2,7 @@
 import styled from "styled-components";
 import Comment from "./Comment";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import { useSelector } from "react-redux";
 
 const Container = styled.div``;
@@ -36,10 +36,10 @@ const Comments = ({ videoId }) => {
   useEffect(() => {
     const fetchComments = async () => {
       try {
-        const res = await axios.get(
-          `http://localhost:8080/api/comments/${videoId}`,
-          { withCredentials: true, credentials: "include" }
-        );
+        const res = await api.get(`/comments/${videoId}`, {
+          withCredentials: true,
+          credentials: "include",
+        });
         setComments(res.data);
       } catch (error) {
         console.log(error);

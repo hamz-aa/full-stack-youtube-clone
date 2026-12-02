@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import axios from "axios";
+import api from "../api";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 
@@ -44,10 +44,10 @@ const Comment = ({ comment }) => {
   useEffect(() => {
     const fetchComment = async () => {
       try {
-        const res = await axios.get(
-          `http://localhost:8080/api/users/find/${comment.userId}`,
-          { withCredentials: true, credentials: "include" }
-        );
+        const res = await api.get(`/users/find/${comment.userId}`, {
+          withCredentials: true,
+          credentials: "include",
+        });
         setChannel(res.data);
       } catch (error) {
         console.log(error);
