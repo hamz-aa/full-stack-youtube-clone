@@ -1,2 +1,1 @@
-node_modules
-.env
+# Ignore rules live in the root .gitignore
