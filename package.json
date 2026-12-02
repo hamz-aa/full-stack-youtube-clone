@@ -1,0 +1,23 @@
+{
+  "name": "video-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack MERN video sharing platform",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "install:all": "npm ci && npm ci --prefix client && npm ci --prefix server",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "dev": "concurrently -n server,client -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "lint": "npm run lint --prefix client && npm run lint --prefix server",
+    "build": "npm run build --prefix client",
+    "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"client/*.{js,cjs,html}\" \"server/**/*.{js,cjs}\"",
+    "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"client/*.{js,cjs,html}\" \"server/**/*.{js,cjs}\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "prettier": "^3.3.3"
+  }
+}

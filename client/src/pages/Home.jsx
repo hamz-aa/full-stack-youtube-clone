@@ -2,7 +2,7 @@
 import styled from "styled-components";
 import Card from "../components/Card";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 const Container = styled.div`
   display: grid;
@@ -17,7 +17,7 @@ const Home = ({ type }) => {
 
   useEffect(() => {
     const fetchVideos = async () => {
-      const res = await axios.get(`http://localhost:8080/api/videos/${type}`, {
+      const res = await api.get(`/videos/${type}`, {
         withCredentials: true,
         credentials: "include",
       });

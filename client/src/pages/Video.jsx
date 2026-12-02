@@ -11,7 +11,7 @@ import Comments from "../components/Comments";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import { dislike, fetchSuccess, like } from "../redux/videoSlice";
 import { format } from "timeago.js";
 import { subscription } from "../redux/userSlice";
@@ -134,18 +134,15 @@ const Video = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const videoRes = await axios.get(
-          `http://localhost:8080/api/videos/find/${path}`,
+        const videoRes = await api.get(`/videos/find/${path}`, {
+          withCredentials: true,
+          credentials: "include",
+        });
+        const channelRes = await api.get(
+          `/users/find/${videoRes.data.userId}`,
           { withCredentials: true, credentials: "include" }
         );
-        const channelRes = await axios.get(
-          `http://localhost:8080/api/users/find/${videoRes.data.userId}`,
-          { withCredentials: true, credentials: "include" }
-        );
-        currentVideo &&
-          (await axios.put(
-            `http://localhost:8080/api/videos/view/${currentVideo?._id}`
-          ));
+        currentVideo && (await api.put(`/videos/view/${currentVideo?._id}`));
         setChannel(channelRes.data);
         dispatch(fetchSuccess(videoRes.data));
       } catch (error) {
@@ -153,52 +150,44 @@ const Video = () => {
       }
     };
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
 
   const handleLike = async () => {
-    await axios.put(
-      `http://localhost:8080/api/users/like/${currentUser?._id}`,
-      {
-        withCredentials: true,
-        credentials: "include",
-        headers: {
-          Authorization: `Bearer ${currentUser.token}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    await api.put(`/users/like/${currentUser?._id}`, {
+      withCredentials: true,
+      credentials: "include",
+      headers: {
+        Authorization: `Bearer ${currentUser.token}`,
+        "Content-Type": "application/json",
+      },
+    });
     dispatch(like(currentUser?._id));
   };
 
   const handleDislike = async () => {
-    await axios.put(
-      `http://localhost:8080/api/users/dislike/${currentUser._id}`,
-      {
-        withCredentials: true,
-        credentials: "include",
-        headers: {
-          Authorization: `Bearer ${currentUser.token}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    await api.put(`/users/dislike/${currentUser._id}`, {
+      withCredentials: true,
+      credentials: "include",
+      headers: {
+        Authorization: `Bearer ${currentUser.token}`,
+        "Content-Type": "application/json",
+      },
+    });
     dispatch(dislike(currentUser._id));
   };
 
   const handleSub = async () => {
     currentUser.subscribedUsers.includes(channel._id)
-      ? await axios.put(
-          `http://localhost:8080/api/users/unsub/${channel._id}`,
-          {
-            withCredentials: true,
-            credentials: "include",
-            headers: {
-              Authorization: `Bearer ${currentUser.token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        )
-      : await axios.put(`http://localhost:8080/api/users/sub/${channel._id}`, {
+      ? await api.put(`/users/unsub/${channel._id}`, {
+          withCredentials: true,
+          credentials: "include",
+          headers: {
+            Authorization: `Bearer ${currentUser.token}`,
+            "Content-Type": "application/json",
+          },
+        })
+      : await api.put(`/users/sub/${channel._id}`, {
           withCredentials: true,
           credentials: "include",
           headers: {

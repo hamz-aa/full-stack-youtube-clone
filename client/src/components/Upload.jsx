@@ -7,8 +7,8 @@ import {
   uploadBytesResumable,
   getDownloadURL,
 } from "firebase/storage";
-import app from "../firebase";
-import axios from "axios";
+import app, { isFirebaseConfigured } from "../firebase";
+import api from "../api";
 import { useNavigate } from "react-router-dom";
 import { CancelOutlined } from "@mui/icons-material";
 
@@ -101,6 +101,7 @@ const Upload = ({ setOpen }) => {
   };
 
   const uploadFile = (file, urlType) => {
+    if (!isFirebaseConfigured) return;
     const storage = getStorage(app);
     const filename = new Date().getTime() + file.name;
     const storageRef = ref(storage, filename);
@@ -149,8 +150,8 @@ const Upload = ({ setOpen }) => {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    const res = await axios.post(
-      "http://localhost:8080/api/videos",
+    const res = await api.post(
+      "/videos",
       {
         ...inputs,
         tags,
@@ -205,7 +206,9 @@ const Upload = ({ setOpen }) => {
             onChange={(e) => setImg(e.target.files[0])}
           />
         )}
-        <Button onClick={handleUpload}>Upload</Button>
+        <Button onClick={handleUpload} disabled={!isFirebaseConfigured}>
+          Upload
+        </Button>
       </Wrapper>
     </Container>
   );
