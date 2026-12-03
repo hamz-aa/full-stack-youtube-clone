@@ -190,6 +190,22 @@ describe("videos and comments", () => {
     expect(mine.body.userId).toBe(a.user._id);
   });
 
+  it("stores an optional duration and lists the newest videos first, paged", async () => {
+    const a = await login("quinn");
+    const post = (body) =>
+      request(app).post("/api/videos").set(auth(a)).send(body);
+    const first = await post({ ...videoBody, title: "first", duration: 61 });
+    expect(first.body.duration).toBe(61);
+    expect((await post({ ...videoBody, duration: -5 })).status).toBe(400);
+    await post({ ...videoBody, title: "second" });
+    await post({ ...videoBody, title: "third" });
+
+    const page1 = await request(app).get("/api/videos/latest?limit=2");
+    expect(page1.body.map((v) => v.title)).toEqual(["third", "second"]);
+    const page2 = await request(app).get("/api/videos/latest?limit=2&page=2");
+    expect(page2.body.map((v) => v.title)).toEqual(["first"]);
+  });
+
   it("like/dislike are idempotent and mutually exclusive", async () => {
     const a = await login("mia");
     const v = (

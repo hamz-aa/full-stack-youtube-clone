@@ -109,11 +109,11 @@ All routes are under `/api`, except `GET /health` (outside `/api`). Lists accept
 | `PUT /users/:id`, `DELETE /users/:id`  | owner | Update (`name`, `email`, `password`, `img`) / delete account |
 | `PUT /users/sub/:id`, `/users/unsub/:id` | yes | Subscribe / unsubscribe (idempotent)              |
 | `PUT /users/like/:videoId`, `/users/dislike/:videoId` | yes | Like / dislike a video (idempotent)  |
-| `POST /videos`                         | yes   | Upload metadata (`title`, `description`, `imgUrl`, `videoUrl`, `tags`) |
+| `POST /videos`                         | yes   | Upload metadata (`title`, `description`, `imgUrl`, `videoUrl`, `tags`, optional `duration` in seconds) |
 | `PUT /videos/:id`, `DELETE /videos/:id`| owner | Update (returns the video) / delete               |
 | `GET /videos/find/:id`                 |       | One video                                         |
 | `PUT /videos/view/:id`                 |       | Count a view (1 per client and video per 10 min)  |
-| `GET /videos/trend`, `/random`         |       | Trending / random feeds                           |
+| `GET /videos/trend`, `/latest`, `/random` |    | Trending / newest (paged) / random feeds          |
 | `GET /videos/sub`                      | yes   | Videos of subscribed channels                     |
 | `GET /videos/tags?tags=a,b`            |       | Videos by tags                                    |
 | `GET /videos/search?q=`                |       | Title search (case-insensitive, input escaped)    |

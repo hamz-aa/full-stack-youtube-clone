@@ -7,6 +7,8 @@ const VideoSchema = new mongoose.Schema(
     description: { type: String, required: true, maxlength: 5000 },
     imgUrl: { type: String, required: true },
     videoUrl: { type: String, required: true },
+    // Length in seconds (optional; older videos have none).
+    duration: { type: Number, min: 0 },
     views: { type: Number, default: 0, min: 0 },
     tags: { type: [String], default: [], index: true },
     likes: { type: [String], default: [] },
