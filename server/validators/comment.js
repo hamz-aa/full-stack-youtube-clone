@@ -1,10 +1,15 @@
 import { z } from "zod";
 import { objectId, pagination } from "./common.js";
 
+const desc = z.string().trim().min(1).max(1000);
+
 export const createCommentBody = z.object({
   videoId: objectId,
-  desc: z.string().trim().min(1).max(1000),
+  parentId: objectId.optional(),
+  desc,
 });
+
+export const editCommentBody = z.object({ desc });
 
 export const commentsParams = z.object({ videoId: objectId });
 
