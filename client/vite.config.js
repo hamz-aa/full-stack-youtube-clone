@@ -13,13 +13,13 @@ export default defineConfig({
           groups: [
             {
               name: "react",
-              test: /node_modules[\/](react|react-dom|scheduler)[\/]/,
+              test: /node_modules[/\\](react|react-dom|scheduler)[/\\]/,
             },
             {
               name: "router",
-              test: /node_modules[\/](react-router|react-router-dom)[\/]/,
+              test: /node_modules[/\\](react-router|react-router-dom)[/\\]/,
             },
-            { name: "http", test: /node_modules[\/]axios[\/]/ },
+            { name: "http", test: /node_modules[/\\]axios[/\\]/ },
           ],
         },
       },
