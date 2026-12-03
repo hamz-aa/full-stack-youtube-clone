@@ -12,7 +12,9 @@ export default function useFeed(fetchPage, key, pageSize = 12) {
   });
   const run = useRef(0);
   const fetchRef = useRef(fetchPage);
-  fetchRef.current = fetchPage;
+  useEffect(() => {
+    fetchRef.current = fetchPage;
+  });
 
   const load = useCallback(
     async (page, reset) => {
@@ -55,6 +57,8 @@ export default function useFeed(fetchPage, key, pageSize = 12) {
   );
 
   useEffect(() => {
+    // Fetch-on-key-change: resetting to the loading state here is intended.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load(1, true);
     return () => {
       // Invalidate in-flight requests on unmount or key change (intended).

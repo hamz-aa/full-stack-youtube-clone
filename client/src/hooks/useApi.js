@@ -10,7 +10,9 @@ export default function useApi(fn, key) {
   });
   const run = useRef(0);
   const fnRef = useRef(fn);
-  fnRef.current = fn;
+  useEffect(() => {
+    fnRef.current = fn;
+  });
 
   const load = useCallback(() => {
     const id = ++run.current;
@@ -28,6 +30,8 @@ export default function useApi(fn, key) {
   }, []);
 
   useEffect(() => {
+    // Fetch-on-key-change: resetting to the loading state here is intended.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
     return () => {
       // Invalidate in-flight requests on unmount or key change (intended).

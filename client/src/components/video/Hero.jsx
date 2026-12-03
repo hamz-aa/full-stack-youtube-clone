@@ -26,7 +26,7 @@ export function Hero({ video }) {
             alt=""
             width="1280"
             height="720"
-            fetchpriority="high"
+            fetchPriority="high"
             decoding="async"
             onError={() => setFailed(true)}
           />
