@@ -108,7 +108,7 @@ All routes are under `/api`, except `GET /health` (outside `/api`). Lists accept
 | `GET /users/find/:id`                  |       | Public profile (no email)                         |
 | `PUT /users/:id`, `DELETE /users/:id`  | owner | Update (`name`, `email`, `password`, `img`) / delete account |
 | `PUT /users/sub/:id`, `/users/unsub/:id` | yes | Subscribe / unsubscribe (idempotent)              |
-| `PUT /users/like/:videoId`, `/users/dislike/:videoId` | yes | Like / dislike a video (idempotent)  |
+| `PUT /users/like/:videoId`, `/dislike/:videoId`, `/unreact/:videoId` | yes | Like / dislike a video, or clear your reaction (idempotent) |
 | `POST /videos`                         | yes   | Upload metadata (`title`, `description`, `imgUrl`, `videoUrl`, `tags`, optional `duration` in seconds) |
 | `PUT /videos/:id`, `DELETE /videos/:id`| owner | Update (returns the video) / delete               |
 | `GET /videos/find/:id`                 |       | One video                                         |

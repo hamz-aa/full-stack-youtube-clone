@@ -5,6 +5,7 @@ import {
   getUser,
   like,
   subscribe,
+  unreact,
   unsubscribe,
   update,
 } from "../controllers/user.js";
@@ -44,6 +45,13 @@ router.put(
   requireAuth,
   validate({ params: videoIdParams }),
   dislike
+);
+
+router.put(
+  "/unreact/:videoId",
+  requireAuth,
+  validate({ params: videoIdParams }),
+  unreact
 );
 
 export default router;

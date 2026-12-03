@@ -220,6 +220,10 @@ describe("videos and comments", () => {
     const disliked = await put("dislike");
     expect(disliked.body.likes).toEqual([]);
     expect(disliked.body.dislikes).toEqual([a.user._id]);
+
+    const cleared = await put("unreact");
+    expect(cleared.body).toEqual({ likes: [], dislikes: [] });
+    expect((await put("unreact")).status).toBe(200);
   });
 
   it("a comment can be deleted by its author or the video owner only", async () => {
