@@ -18,7 +18,7 @@
     "test": "npm test --prefix server && npm test --prefix client"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0",
-    "prettier": "^3.3.3"
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.1"
   }
 }

@@ -26,7 +26,7 @@ export const updateVideo = asyncHandler(async (req, res) => {
   const video = await Video.findByIdAndUpdate(
     req.params.id,
     { $set: req.body },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
   res.status(200).json(video);
 });
@@ -50,7 +50,7 @@ export const addView = asyncHandler(async (req, res) => {
   const video = await Video.findByIdAndUpdate(
     req.params.id,
     { $inc: { views: 1 } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!video) throw createError(404, "Video not found!");
   res.status(200).json({ views: video.views });

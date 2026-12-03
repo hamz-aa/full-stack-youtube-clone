@@ -3,7 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
-import mongoSanitize from "express-mongo-sanitize";
+import { sanitize } from "./middleware/sanitize.js";
 import mongoose from "mongoose";
 import { env } from "./config/env.js";
 import authRoute from "./routes/auth.js";
@@ -39,7 +39,7 @@ export const createApp = () => {
   app.use(globalLimiter);
   app.use(express.json({ limit: "10kb" }));
   app.use(cookieParser());
-  app.use(mongoSanitize());
+  app.use(sanitize);
 
   app.use("/api/auth", authRoute);
   app.use("/api/users", userRoute);
