@@ -6,6 +6,7 @@ import {
   getBySearch,
   getByTags,
   getVideo,
+  latest,
   random,
   subscribed,
   trend,
@@ -38,6 +39,7 @@ router.get("/find/:id", validate({ params: idParams }), getVideo);
 router.put("/view/:id", validate({ params: idParams }), viewLimiter, addView);
 
 router.get("/trend", validate({ query: feedQuery }), trend);
+router.get("/latest", validate({ query: feedQuery }), latest);
 router.get("/random", validate({ query: feedQuery }), random);
 router.get("/sub", requireAuth, validate({ query: feedQuery }), subscribed);
 router.get("/tags", validate({ query: tagsQuery }), getByTags);

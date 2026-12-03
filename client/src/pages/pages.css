@@ -1,0 +1,33 @@
+.page--narrow {
+  max-width: 1080px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 767px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(var(--pad-page) * -1);
+    padding: 4px var(--pad-page);
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chip {
+    padding: 0 16px;
+  }
+}
+
+.stack--rows {
+  gap: 24px;
+}

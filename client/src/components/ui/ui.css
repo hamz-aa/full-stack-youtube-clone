@@ -1,0 +1,245 @@
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.btn svg {
+  flex: 0 0 auto;
+}
+.btn--sm {
+  padding: 0 16px;
+  font-size: 14px;
+}
+.btn--lg {
+  height: 48px;
+  padding: 0 26px;
+}
+.btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn--light {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+.btn--outline {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.btn--raised {
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--text);
+}
+.btn--raised[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.btn--light[aria-pressed="true"] {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
+}
+.icon-btn--raised {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+.icon-btn:hover {
+  background: var(--raised);
+}
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* Chips */
+.chip {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+.chip:hover {
+  filter: brightness(1.1);
+}
+.chip:active {
+  transform: scale(0.97);
+}
+.chip[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+/* Avatar */
+.avatar {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--raised);
+}
+.avatar--initial {
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+  color: #0b0b10;
+  line-height: 1;
+}
+.avatar--self {
+  background: linear-gradient(135deg, #ffb347, #ff4d6d);
+  color: #1a0d04;
+}
+
+/* Logo */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo__word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+
+/* Form controls */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 15px;
+}
+textarea.input {
+  padding: 12px 18px;
+  min-height: 120px;
+  resize: vertical;
+}
+.input::placeholder {
+  color: var(--muted);
+}
+.input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.field__error {
+  font-size: 13px;
+  color: var(--danger);
+}
+.form-alert {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255, 77, 109, 0.12);
+  border: 1px solid rgba(255, 77, 109, 0.4);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Empty / error states */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 56px 16px;
+  color: var(--muted);
+}
+.state__icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  color: var(--accent-ink);
+}
+.state__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--text);
+}
+.state__text {
+  max-width: 420px;
+  font-size: 14px;
+}
+
+.field__hint {
+  font-size: 12px;
+  color: var(--muted);
+}

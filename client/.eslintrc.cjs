@@ -12,6 +12,9 @@ module.exports = {
   settings: { react: { version: "18.2" } },
   plugins: ["react-refresh"],
   rules: {
+    "react/prop-types": "off",
+    // React 18 only accepts the lowercase attribute.
+    "react/no-unknown-property": ["error", { ignore: ["fetchpriority"] }],
     "react/jsx-no-target-blank": "off",
     "react-refresh/only-export-components": [
       "warn",

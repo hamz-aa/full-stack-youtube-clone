@@ -1,12 +1,12 @@
-# Video Platform
+# Kinora
 
-A full-stack video sharing platform built with the MERN stack. Users can sign up, upload videos, watch, like/dislike, comment, subscribe to channels and search.
+Kinora is a full-stack video sharing platform ("Stories, projected.") built with the MERN stack. Users can sign up, upload videos, watch, like/dislike, comment, subscribe to channels and search.
 
 > Work in progress: this project is being modernized. It runs locally first; deployment and real external services come later.
 
 ## Tech stack
 
-- **Client:** React 18, Vite, Redux Toolkit (+ redux-persist), React Router, MUI, styled-components, axios
+- **Client:** React 18, Vite, React Router, axios, plain CSS with design tokens (dark and light themes), Vitest + Testing Library
 - **Server:** Node.js, Express, Mongoose, JWT (access token + httpOnly refresh cookie), bcryptjs, zod, helmet
 - **Database:** MongoDB (via Docker for local development)
 - **Optional:** Firebase (Google sign-in and file uploads), disabled until configured
@@ -46,7 +46,7 @@ Run from the repository root.
 | `npm run install:all`  | Clean install of root, client and server deps |
 | `npm run dev`          | Start server (nodemon) and client (Vite)      |
 | `npm run build`        | Production build of the client                |
-| `npm test`             | Server tests (in-memory MongoDB)              |
+| `npm test`             | Server tests (in-memory MongoDB) and client tests |
 | `npm run lint`         | ESLint for client and server                  |
 | `npm run format`       | Format the code with Prettier                 |
 | `npm run format:check` | Check formatting without writing              |
@@ -108,12 +108,12 @@ All routes are under `/api`, except `GET /health` (outside `/api`). Lists accept
 | `GET /users/find/:id`                  |       | Public profile (no email)                         |
 | `PUT /users/:id`, `DELETE /users/:id`  | owner | Update (`name`, `email`, `password`, `img`) / delete account |
 | `PUT /users/sub/:id`, `/users/unsub/:id` | yes | Subscribe / unsubscribe (idempotent)              |
-| `PUT /users/like/:videoId`, `/users/dislike/:videoId` | yes | Like / dislike a video (idempotent)  |
-| `POST /videos`                         | yes   | Upload metadata (`title`, `description`, `imgUrl`, `videoUrl`, `tags`) |
+| `PUT /users/like/:videoId`, `/dislike/:videoId`, `/unreact/:videoId` | yes | Like / dislike a video, or clear your reaction (idempotent) |
+| `POST /videos`                         | yes   | Upload metadata (`title`, `description`, `imgUrl`, `videoUrl`, `tags`, optional `duration` in seconds) |
 | `PUT /videos/:id`, `DELETE /videos/:id`| owner | Update (returns the video) / delete               |
 | `GET /videos/find/:id`                 |       | One video                                         |
 | `PUT /videos/view/:id`                 |       | Count a view (1 per client and video per 10 min)  |
-| `GET /videos/trend`, `/random`         |       | Trending / random feeds                           |
+| `GET /videos/trend`, `/latest`, `/random` |    | Trending / newest (paged) / random feeds          |
 | `GET /videos/sub`                      | yes   | Videos of subscribed channels                     |
 | `GET /videos/tags?tags=a,b`            |       | Videos by tags                                    |
 | `GET /videos/search?q=`                |       | Title search (case-insensitive, input escaped)    |
@@ -127,10 +127,26 @@ Hardening: helmet, strict CORS (`CLIENT_URL`, credentials), rate limits (stricte
 
 `npm test` runs the server tests (Vitest + supertest) against an in-memory MongoDB, never your Docker database. The first run downloads a MongoDB binary (a few hundred MB, cached afterwards).
 
+## Design and frontend
+
+The UI follows the Kinora design handoff in [`docs/design/kinora-design-handoff.md`](docs/design/kinora-design-handoff.md): cinematic dark theme by default, optional light theme (saved in `localStorage`), responsive from 320px up (bottom tab bar below 768px, icon rail up to 1099px, full sidebar above).
+
+```
+client/src/
+  styles/      design tokens (CSS variables) and base styles
+  components/  ui/ (Button, Chip, Avatar, Icon...), layout/ (shell), video/, watch/
+  pages/       one lazy-loaded chunk per screen
+  context/     auth, theme and toast providers
+  hooks/       data and UI hooks (feeds, channel cache, breakpoint, debounce)
+```
+
+Uploading needs real Firebase Storage keys; without them the Upload page shows a clear "turned off" message and Google sign-in stays disabled.
+
 ## Project structure
 
 ```
 client/   React app (Vite)
+docs/     Design handoff
 server/   Express API (config, routes, controllers, models, middleware, validators, utils, tests)
 docker-compose.yml   Local MongoDB
 ```

@@ -65,6 +65,15 @@ export const trend = asyncHandler(async (req, res) => {
   res.status(200).json(videos);
 });
 
+export const latest = asyncHandler(async (req, res) => {
+  const { skip, limit } = paginate(req.valid.query);
+  const videos = await Video.find()
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(limit);
+  res.status(200).json(videos);
+});
+
 export const random = asyncHandler(async (req, res) => {
   const { limit } = paginate(req.valid.query);
   const videos = await Video.aggregate([{ $sample: { size: limit } }]);

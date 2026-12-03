@@ -1,39 +1,51 @@
+import { useSearchParams } from "react-router-dom";
 import api from "../api";
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
-import styled from "styled-components";
-import Card from "../components/Card";
+import { EmptyState } from "../components/State";
+import VideoGrid from "../components/video/VideoGrid";
+import useDocumentTitle from "../hooks/useDocumentTitle";
+import useFeed from "../hooks/useFeed";
+import "./pages.css";
 
-const Container = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-`;
+export default function Search() {
+  const [params] = useSearchParams();
+  const q = (params.get("q") ?? "").trim();
+  useDocumentTitle(q ? `Search: ${q}` : "Search");
 
-const Search = () => {
-  const [videos, setVideos] = useState([]);
-  const query = useLocation().search;
-
-  useEffect(() => {
-    const fetchVideos = async () => {
-      try {
-        const res = await api.get(`/videos/search${query}`);
-        setVideos(res.data);
-      } catch (error) {
-        console.log(error);
-        setVideos([]);
-      }
-    };
-    fetchVideos();
-  }, [query]);
+  const feed = useFeed(
+    (page, limit) =>
+      q
+        ? api
+            .get("/videos/search", { params: { q, page, limit } })
+            .then((r) => r.data)
+        : Promise.resolve([]),
+    q,
+    10
+  );
 
   return (
-    <Container>
-      {videos.map((video) => (
-        <Card key={video._id} video={video} />
-      ))}
-    </Container>
+    <div className="page page--narrow">
+      <header>
+        <h1 className="page__title">{q ? `Results for “${q}”` : "Search"}</h1>
+      </header>
+      {q ? (
+        <VideoGrid
+          rows
+          feed={feed}
+          empty={
+            <EmptyState
+              icon="search"
+              title="No matches found"
+              text={`We could not find any videos with “${q}” in the title. Check the spelling or try a broader word.`}
+            />
+          }
+        />
+      ) : (
+        <EmptyState
+          icon="search"
+          title="Search Kinora"
+          text="Type a title, a creator or a topic in the search bar."
+        />
+      )}
+    </div>
   );
-};
-
-export default Search;
+}

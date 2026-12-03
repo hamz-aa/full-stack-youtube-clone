@@ -112,4 +112,16 @@ const react = (add, remove) =>
   });
 
 export const like = react("likes", "dislikes");
+
+// Clears the caller's like or dislike (idempotent).
+export const unreact = asyncHandler(async (req, res) => {
+  const id = req.user.id;
+  const video = await Video.findByIdAndUpdate(
+    req.params.videoId,
+    { $pull: { likes: id, dislikes: id } },
+    { new: true }
+  );
+  if (!video) throw createError(404, "Video not found!");
+  res.status(200).json({ likes: video.likes, dislikes: video.dislikes });
+});
 export const dislike = react("dislikes", "likes");

@@ -1,197 +1,91 @@
-import api, { setAccessToken } from "../api";
 import { useState } from "react";
-import { useDispatch } from "react-redux";
-import styled from "styled-components";
-import { loginFailure, loginStart, loginSuccess } from "../redux/userSlice";
-import { auth, provider, isFirebaseConfigured } from "../firebase";
-import { signInWithPopup } from "firebase/auth";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import Button from "../components/ui/Button";
+import Field from "../components/ui/Field";
+import { useAuth } from "../context/AuthContext";
+import useDocumentTitle from "../hooks/useDocumentTitle";
+import { apiError, fieldErrors } from "../utils/format";
+import AuthLayout from "./AuthLayout";
+import GoogleButton from "./GoogleButton";
 
-const Container = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: calc(100vh - 56px);
-  color: ${({ theme }) => theme.text};
-  flex-direction: column;
-`;
-
-const Wrapper = styled.div`
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  background-color: ${({ theme }) => theme.bgLighter};
-  border: 1px solid ${({ theme }) => theme.soft};
-  padding: 20px 50px;
-  gap: 10px;
-  margin-top: 70px;
-`;
-
-const Title = styled.h1`
-  font-size: 24px;
-`;
-
-const SubTitle = styled.h2`
-  font-size: 20px;
-  font-weight: 300;
-`;
-
-const Input = styled.input`
-  border: 1px solid ${({ theme }) => theme.soft};
-  border-radius: 3px;
-  padding: 10px;
-  background-color: transparent;
-  width: 100%;
-  color: ${({ theme }) => theme.text};
-`;
-const Button = styled.button`
-  border-radius: 3px;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-weight: 500;
-  background-color: ${({ theme }) => theme.soft};
-  color: ${({ theme }) => theme.textSoft};
-`;
-
-const ErrorText = styled.p`
-  color: #ff6b6b;
-  font-size: 13px;
-`;
-
-const More = styled.div`
-  display: flex;
-  font-size: 12px;
-  margin-top: 10px;
-  color: ${({ theme }) => theme.textSoft};
-`;
-
-const Links = styled.div`
-  margin-left: 50px;
-`;
-const Link = styled.span`
-  margin-left: 30px;
-`;
-
-const SignIn = () => {
-  const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
-  const [signupName, setSignupName] = useState("");
-  const [email, setEmail] = useState("");
-  const [signupPassword, setSignupPassword] = useState("");
-  const [error, setError] = useState("");
-  const dispatch = useDispatch();
+export default function SignIn() {
+  useDocumentTitle("Sign in");
+  const { signIn, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from ?? "/";
+  const [form, setForm] = useState({ name: "", password: "" });
+  const [error, setError] = useState("");
+  const [fields, setFields] = useState({});
+  const [busy, setBusy] = useState(false);
 
-  const signIn = async (credentials) => {
-    dispatch(loginStart());
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const run = async (action) => {
+    setError("");
+    setFields({});
+    setBusy(true);
     try {
-      const res = await api.post("/auth/signin", credentials);
-      setAccessToken(res.data.accessToken);
-      dispatch(loginSuccess(res.data.user));
-      navigate("/");
+      await action();
+      navigate(from, { replace: true });
     } catch (err) {
-      dispatch(loginFailure());
-      setError(err.response?.data?.message || "Sign in failed");
+      setFields(fieldErrors(err));
+      setError(apiError(err, "Sign in failed"));
+      setBusy(false);
     }
   };
 
-  const handleLogin = (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    setError("");
-    signIn({ name, password });
-  };
-
-  const handleSignup = async (e) => {
-    e.preventDefault();
-    setError("");
-    try {
-      await api.post("/auth/signup", {
-        name: signupName,
-        email,
-        password: signupPassword,
-      });
-    } catch (err) {
-      setError(err.response?.data?.message || "Sign up failed");
-      return;
-    }
-    // Signup does not start a session, so sign in with the new account.
-    signIn({ name: signupName, password: signupPassword });
-  };
-
-  const signInWithGoogle = async () => {
-    dispatch(loginStart());
-    signInWithPopup(auth, provider)
-      .then(async (res) => {
-        // The server verifies this Firebase ID token before trusting the email.
-        const idToken = await res.user.getIdToken();
-        const server = await api.post("/auth/google", { idToken });
-        setAccessToken(server.data.accessToken);
-        dispatch(loginSuccess(server.data.user));
-        navigate("/");
-      })
-      .catch(() => {
-        dispatch(loginFailure());
-        setError("Google sign-in failed");
-      });
+    const next = {};
+    if (!form.name.trim()) next.name = "Enter your username";
+    if (!form.password) next.password = "Enter your password";
+    if (Object.keys(next).length) return setFields(next);
+    run(() => signIn({ name: form.name.trim(), password: form.password }));
   };
 
   return (
-    <Container>
-      <Wrapper>
-        <Title>Sign In</Title>
-        <SubTitle>to Continue to UTube</SubTitle>
-        {error && <ErrorText role="alert">{error}</ErrorText>}
-        <Input
-          placeholder="username"
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleLogin(e)}
+    <AuthLayout
+      title="Sign in"
+      subtitle="to continue to Kinora"
+      footer={
+        <>
+          New here?{" "}
+          <Link to="/signup" state={location.state}>
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form className="auth__form" onSubmit={submit} noValidate>
+        {error && !Object.keys(fields).length && (
+          <p className="form-alert" role="alert">
+            {error}
+          </p>
+        )}
+        <Field
+          label="Username"
+          name="name"
+          autoComplete="username"
+          value={form.name}
+          onChange={set("name")}
+          error={fields.name}
         />
-        <Input
-          placeholder="password"
+        <Field
+          label="Password"
+          name="password"
           type="password"
-          onChange={(e) => setPassword(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleLogin(e)}
+          autoComplete="current-password"
+          value={form.password}
+          onChange={set("password")}
+          error={fields.password}
         />
-        <Button onClick={handleLogin}>Sign In</Button>
-        <Title>or</Title>
-        <Button
-          onClick={signInWithGoogle}
-          disabled={!isFirebaseConfigured}
-          title={isFirebaseConfigured ? "" : "Firebase is not configured"}
-        >
-          Sign In with Google
+        <Button size="lg" type="submit" disabled={busy}>
+          {busy ? "Signing in…" : "Sign in"}
         </Button>
-        <Title>or</Title>
-        <Input
-          placeholder="username"
-          onChange={(e) => setSignupName(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSignup(e)}
-        />
-        <Input
-          placeholder="email"
-          type="email"
-          onChange={(e) => setEmail(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSignup(e)}
-        />
-        <Input
-          placeholder="password"
-          type="password"
-          onChange={(e) => setSignupPassword(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSignup(e)}
-        />
-        <Button onClick={handleSignup}>Sign Up</Button>
-      </Wrapper>
-      <More>
-        English(USA)
-        <Links>
-          <Link>Help</Link>
-          <Link>Privacy</Link>
-          <Link>Terms</Link>
-        </Links>
-      </More>
-    </Container>
+      </form>
+      <div className="auth__or">or</div>
+      <GoogleButton busy={busy} onClick={() => run(signInWithGoogle)} />
+    </AuthLayout>
   );
-};
-
-export default SignIn;
+}

@@ -1,40 +1,117 @@
-/* eslint-disable react/prop-types */
-import styled from "styled-components";
-import Card from "../components/Card";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../api";
+import { EmptyState } from "../components/State";
+import Button from "../components/ui/Button";
+import Chip from "../components/ui/Chip";
+import { Hero, HeroSkeleton } from "../components/video/Hero";
+import VideoGrid from "../components/video/VideoGrid";
+import useApi from "../hooks/useApi";
+import useDocumentTitle from "../hooks/useDocumentTitle";
+import useFeed from "../hooks/useFeed";
+import "./pages.css";
 
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, 40%);
-  row-gap: 45px;
-  column-gap: 55px;
-  justify-content: ${(props) => (props.size === 1 ? "unset" : "center")};
-`;
+const CATEGORIES = [
+  "All",
+  "Music",
+  "Design",
+  "Coding",
+  "Film",
+  "Food",
+  "Learning",
+];
 
-const Home = ({ type }) => {
-  const [videos, setVideos] = useState([]);
+export default function Home() {
+  useDocumentTitle("");
+  const [params, setParams] = useSearchParams();
+  const selected =
+    CATEGORIES.find(
+      (c) => c.toLowerCase() === params.get("tag")?.toLowerCase()
+    ) ?? "All";
+  const all = selected === "All";
 
-  useEffect(() => {
-    const fetchVideos = async () => {
-      try {
-        const res = await api.get(`/videos/${type}`);
-        setVideos(res.data);
-      } catch {
-        // e.g. Subscriptions while signed out (401): show an empty list.
-        setVideos([]);
-      }
-    };
-    fetchVideos();
-  }, [type]);
+  const hero = useApi(
+    () =>
+      all
+        ? api
+            .get("/videos/trend", { params: { limit: 1 } })
+            .then((r) => r.data[0] ?? null)
+        : Promise.resolve(null),
+    all
+  );
+
+  const feed = useFeed(
+    (page, limit) =>
+      (all
+        ? api.get("/videos/latest", { params: { page, limit } })
+        : api.get("/videos/tags", {
+            params: { tags: selected.toLowerCase(), page, limit },
+          })
+      ).then((r) => r.data),
+    selected
+  );
+
+  const heroVideo = all ? hero.data : null;
+  const visible = useMemo(
+    () => ({
+      ...feed,
+      items: feed.items.filter((v) => v._id !== heroVideo?._id),
+    }),
+    [feed, heroVideo]
+  );
+
+  const pick = (c) => setParams(c === "All" ? {} : { tag: c.toLowerCase() });
 
   return (
-    <Container size={videos.length}>
-      {videos.map((video) => (
-        <Card key={video._id} video={video} />
-      ))}
-    </Container>
-  );
-};
+    <div className="page">
+      <h1 className="sr-only">Kinora home</h1>
+      <div className="chips" role="group" aria-label="Categories">
+        {CATEGORIES.map((c) => (
+          <Chip key={c} selected={c === selected} onClick={() => pick(c)}>
+            {c}
+          </Chip>
+        ))}
+      </div>
 
-export default Home;
+      {all &&
+        (hero.status === "loading" ? (
+          <HeroSkeleton />
+        ) : (
+          heroVideo && <Hero video={heroVideo} />
+        ))}
+
+      <section
+        className="section"
+        aria-label={all ? "Recommended videos" : `${selected} videos`}
+      >
+        <h2 className="page__title">
+          {all ? "Recommended for you" : selected}
+        </h2>
+        <VideoGrid
+          feed={visible}
+          empty={
+            <EmptyState
+              title={all ? "No videos yet" : `No ${selected} videos yet`}
+              text={
+                all
+                  ? "Be the first to share something worth watching."
+                  : "Nothing is tagged with this category yet. Try another one."
+              }
+              action={
+                all ? (
+                  <Button to="/upload" icon="plus">
+                    Upload a video
+                  </Button>
+                ) : (
+                  <Button variant="outline" onClick={() => pick("All")}>
+                    Show all videos
+                  </Button>
+                )
+              }
+            />
+          }
+        />
+      </section>
+    </div>
+  );
+}
