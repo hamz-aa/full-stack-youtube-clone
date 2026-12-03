@@ -1,15 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/assets/favicon_32x32.png"
-    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Youtube Clone</title>
+    <title>Kinora: stories, projected.</title>
+    <meta
+      name="description"
+      content="Kinora is a video sharing platform for stories worth the big screen. Watch, upload, subscribe and talk about video."
+    />
+    <meta name="theme-color" content="#0B0B10" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kinora" />
+    <meta property="og:title" content="Kinora: stories, projected." />
+    <meta
+      property="og:description"
+      content="A video sharing platform for stories worth the big screen."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem("kinora.theme");
+        if (t === "light" || t === "dark") {
+          document.documentElement.dataset.theme = t;
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

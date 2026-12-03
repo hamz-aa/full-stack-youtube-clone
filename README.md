@@ -1,6 +1,6 @@
-# Video Platform
+# Kinora
 
-A full-stack video sharing platform built with the MERN stack. Users can sign up, upload videos, watch, like/dislike, comment, subscribe to channels and search.
+Kinora is a full-stack video sharing platform ("Stories, projected.") built with the MERN stack. Users can sign up, upload videos, watch, like/dislike, comment, subscribe to channels and search.
 
 > Work in progress: this project is being modernized. It runs locally first; deployment and real external services come later.
 

@@ -1,8 +1,8 @@
 {
-  "name": "video-platform",
+  "name": "kinora",
   "version": "1.0.0",
   "private": true,
-  "description": "Full-stack MERN video sharing platform",
+  "description": "Kinora: a full-stack MERN video sharing platform",
   "engines": {
     "node": ">=24"
   },

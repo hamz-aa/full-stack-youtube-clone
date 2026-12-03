@@ -1,7 +1,7 @@
 # Project rules for Claude
 
 ## What this is
-A full-stack MERN video sharing platform, being modernized for a portfolio and freelancing. The final product name is undecided: keep wording name-neutral ("the platform" / "video platform").
+Kinora: a full-stack MERN video sharing platform, being modernized for a portfolio and freelancing. Wording in docs and UI uses the name Kinora (tagline "Stories, projected.").
 
 ## Workflow
 - One task per branch and per PR. Branch from `main`; every PR targets `main` (never `master`).

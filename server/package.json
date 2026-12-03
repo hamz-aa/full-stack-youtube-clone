@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "kinora-server",
   "version": "1.0.0",
   "main": "index.js",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run"
   },
-  "description": "API server for the video platform",
+  "description": "API server for Kinora",
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
