@@ -7,9 +7,6 @@ const VideoSchema = new mongoose.Schema(
     description: { type: String, required: true, maxlength: 5000 },
     imgUrl: { type: String, required: true },
     videoUrl: { type: String, required: true },
-    // Storage keys of files uploaded through the API (absent for external URLs).
-    imgKey: { type: String },
-    videoKey: { type: String },
     // Length in seconds (optional; older videos have none).
     duration: { type: Number, min: 0 },
     views: { type: Number, default: 0, min: 0 },

@@ -85,28 +85,3 @@ export const fieldErrors = (err) => {
   }
   return out;
 };
-
-// "Today", "Yesterday", a weekday within the last week, else a date.
-export const dayLabel = (date, now = new Date()) => {
-  const d = new Date(date);
-  const midnight = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate());
-  const days = Math.round((midnight(now) - midnight(d)) / 86400000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return d.toLocaleDateString("en", { weekday: "long" });
-  return d.toLocaleDateString("en", {
-    month: "long",
-    day: "numeric",
-    year: d.getFullYear() === now.getFullYear() ? undefined : "numeric",
-  });
-};
-
-// "film, Music,film" -> ["film", "music"]
-export const parseTags = (text) => [
-  ...new Set(
-    text
-      .split(",")
-      .map((t) => t.trim().toLowerCase())
-      .filter(Boolean)
-  ),
-];

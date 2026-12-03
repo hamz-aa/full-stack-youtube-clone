@@ -26,6 +26,3 @@ yarn-error.log*
 Thumbs.db
 *.suo
 *.sw?
-
-# Local uploads
-server/uploads/

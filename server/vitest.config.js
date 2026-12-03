@@ -1,5 +1,3 @@
-import os from "node:os";
-import path from "node:path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -18,7 +16,6 @@ export default defineConfig({
       JWT: "test-access-secret-test-access-secret-0123",
       JWT_REFRESH_SECRET: "test-refresh-secret-test-refresh-secret-01",
       CLIENT_URL: "http://localhost:5173",
-      UPLOAD_DIR: path.join(os.tmpdir(), "kinora-test-uploads"),
       FIREBASE_PROJECT_ID: "",
       FIREBASE_CLIENT_EMAIL: "",
       FIREBASE_PRIVATE_KEY: "",

@@ -31,11 +31,6 @@ services:
       CLIENT_URL: http://localhost:${WEB_PORT:-3000}
       TRUST_PROXY: "1"
       COOKIE_SAMESITE: lax
-      UPLOAD_DIR: /app/uploads
-      # File URLs are built from this: the site origin that proxies /api.
-      PUBLIC_URL: http://localhost:${WEB_PORT:-3000}
-    volumes:
-      - uploads:/app/uploads
     depends_on:
       mongo:
         condition: service_healthy
@@ -71,4 +66,3 @@ services:
 
 volumes:
   mongo-data:
-  uploads:

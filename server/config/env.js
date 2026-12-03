@@ -1,5 +1,4 @@
 import "dotenv/config";
-import path from "node:path";
 import { z } from "zod";
 
 const emptyToUndefined = (v) => (v === "" ? undefined : v);
@@ -28,14 +27,6 @@ const schema = z.object({
     .optional(),
   // Number of reverse proxies in front of the API (for correct client IPs).
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-  // File storage. "local" keeps uploads on disk (UPLOAD_DIR). Other drivers
-  // (cloudinary, s3, firebase) implement the same interface in storage/.
-  STORAGE_DRIVER: z.enum(["local"]).default("local"),
-  UPLOAD_DIR: z.string().min(1).default("uploads"),
-  // Public origin of the API, used to build the URLs of uploaded files.
-  PUBLIC_URL: optionalString,
-  MAX_VIDEO_MB: z.coerce.number().positive().max(2048).default(200),
-  MAX_IMAGE_MB: z.coerce.number().positive().max(50).default(5),
   // Firebase Admin (optional): without these, /auth/google answers 503.
   FIREBASE_PROJECT_ID: optionalString,
   FIREBASE_CLIENT_EMAIL: optionalString,
@@ -95,13 +86,6 @@ const firebaseVars = [
 
 export const env = {
   ...raw,
-  uploadDir: path.resolve(raw.UPLOAD_DIR),
-  publicUrl: (raw.PUBLIC_URL ?? `http://localhost:${raw.PORT}`).replace(
-    /\/+$/,
-    ""
-  ),
-  maxVideoBytes: Math.round(raw.MAX_VIDEO_MB * 1024 * 1024),
-  maxImageBytes: Math.round(raw.MAX_IMAGE_MB * 1024 * 1024),
   clientOrigins,
   isProd: raw.NODE_ENV === "production",
   isTest: raw.NODE_ENV === "test",

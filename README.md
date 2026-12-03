@@ -14,13 +14,8 @@
 - Accounts with username and password (bcrypt), short-lived access token plus httpOnly refresh cookie, optional Google sign-in
 - Home with a featured video, category chips and "load more"; Trending; Subscriptions feed; search
 - Video player with seek, mute and fullscreen; view counting; related videos
-- Like and dislike, subscribe and unsubscribe, share
-- Comments with likes, one level of replies, edit (author) and delete (author or video owner), optimistic updates and correct counts
-- Uploads that work locally with no external service: drag and drop, progress bar, automatic first-frame thumbnail or your own image, detected duration; files are validated by content, stored through a swappable storage driver and served with HTTP range requests (seekable)
-- Save to Library and a watch History grouped by day (remove one, clear all)
-- Channel pages (avatar, subscribers, join date, Videos by newest or most viewed, About) linked from every channel name and avatar
-- Manage your videos: edit title, description, tags and thumbnail; delete with confirmation and stored-file cleanup
-- Account settings: display name, about, avatar upload, change password (needs the current one)
+- Like and dislike, comments (delete your own, or any on your video), subscribe and unsubscribe
+- Upload (needs Firebase Storage, disabled cleanly without it)
 - Dark and light themes, responsive from 320px (bottom tab bar, icon rail, full sidebar), keyboard and screen reader friendly
 - REST API documented with OpenAPI at `/api/docs`
 
@@ -34,22 +29,13 @@
 | --- | --- | --- |
 | ![Trending](docs/screenshots/trending-dark.jpg) | ![Subscriptions](docs/screenshots/subscriptions-dark.jpg) | ![Home on mobile](docs/screenshots/home-mobile.jpg) |
 
-| Upload | Library | History |
-| --- | --- | --- |
-| ![Upload](docs/screenshots/upload-light.jpg) | ![Library](docs/screenshots/library-light.jpg) | ![History](docs/screenshots/history-light.jpg) |
-
-| Channel | Manage videos | Settings |
-| --- | --- | --- |
-| ![Channel](docs/screenshots/channel-light.jpg) | ![Manage videos](docs/screenshots/manage-light.jpg) | ![Settings](docs/screenshots/settings-light.jpg) |
-
 ## Tech stack
 
 - **Client:** React 19, Vite 8, React Router 7, axios, plain CSS with design tokens, Vitest and Testing Library
 - **Server:** Node.js 24, Express 5, Mongoose 9, zod, JWT, bcryptjs, helmet, pino, compression
 - **Database:** MongoDB 7
 - **Delivery:** Docker (nginx for the SPA), GitHub Actions CI
-- **Storage:** local disk driver behind a small interface (Cloudinary, S3 or Firebase Storage can plug in; see [docs/EXTERNAL_SETUP.md](docs/EXTERNAL_SETUP.md))
-- **Optional:** Firebase (Google sign-in)
+- **Optional:** Firebase (Google sign-in, file uploads)
 
 ## Architecture
 
@@ -59,8 +45,7 @@ flowchart LR
   Browser -->|"/api (same origin)"| Nginx
   Nginx -->|"proxy /api"| API["Express API<br/>(server container)"]
   API --> Mongo[("MongoDB")]
-  API --> Files[("Uploads<br/>volume / object storage")]
-  Browser -.->|"optional: Google sign-in"| Firebase["Firebase<br/>Auth"]
+  Browser -.->|"optional: Google sign-in, uploads"| Firebase["Firebase<br/>Auth + Storage"]
   API -.->|"verify ID tokens"| Firebase
 ```
 
@@ -93,7 +78,7 @@ Needs Node 24 (see `.nvmrc`). If port 27017 is taken: `MONGO_PORT=27018 npm run 
 
 ### Demo data and credentials
 
-`npm run seed` is idempotent: it adds 6 demo users, 24 videos (sample media and thumbnails that load from public hosts), tags, view counts, dates, comments with replies and likes, subscriptions, and saved videos and watch history for `demo`, and never duplicates on a second run. `npm run seed:reset` **wipes users, videos, comments, saves and history** in the database named by `MONGO`, then seeds again.
+`npm run seed` is idempotent: it adds 6 demo users, 24 videos (sample media and thumbnails that load from public hosts), tags, view counts, dates, comments and subscriptions, and never duplicates on a second run. `npm run seed:reset` **wipes users, videos and comments** in the database named by `MONGO`, then seeds again.
 
 | Username | Email | Password |
 | --- | --- | --- |
@@ -139,10 +124,6 @@ Validated at startup; the server exits with a clear message if something is wron
 | `COOKIE_DOMAIN` | Optional cookie domain, e.g. `.example.com` |
 | `TRUST_PROXY` | Number of reverse proxies in front of the API (default `0`) |
 | `LOG_LEVEL` | `fatal` to `trace` or `silent` (default `info`) |
-| `STORAGE_DRIVER` | File storage driver; `local` (default) writes to `UPLOAD_DIR` |
-| `UPLOAD_DIR` | Folder for local uploads (default `uploads`, git-ignored; a named volume in Docker) |
-| `PUBLIC_URL` | Public origin of the API, used in uploaded-file URLs (default `http://localhost:PORT`) |
-| `MAX_VIDEO_MB`, `MAX_IMAGE_MB` | Upload size limits (default 200 and 5) |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Optional Firebase Admin credentials; without them `/api/auth/google` answers `503` |
 
 ### Client (`client/.env`, baked in at build time)
@@ -152,7 +133,7 @@ Validated in `client/src/config.js`; an invalid build shows a clear error screen
 | Variable | Description |
 | --- | --- |
 | `VITE_API_URL` | API base URL including `/api` (or just `/api` behind a proxy) |
-| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | Optional Firebase web config (Google sign-in only) |
+| `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | Optional Firebase web config |
 
 ### Docker Compose (root `.env`, all optional)
 

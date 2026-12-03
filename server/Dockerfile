@@ -9,8 +9,6 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# Uploads live on a volume; the directory must belong to the runtime user.
-RUN mkdir -p /app/uploads && chown node:node /app/uploads
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=5 \

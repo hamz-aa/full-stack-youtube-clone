@@ -8,13 +8,11 @@ import {
   unreact,
   unsubscribe,
   update,
-  changePassword,
-  stats,
 } from "../controllers/user.js";
 import { requireAuth } from "../middleware/auth.js";
 import { validate } from "../middleware/validate.js";
 import { idParams } from "../validators/common.js";
-import { changePasswordBody, updateUserBody } from "../validators/auth.js";
+import { updateUserBody } from "../validators/auth.js";
 import { videoIdParams } from "../validators/user.js";
 
 const router = express.Router();
@@ -25,14 +23,7 @@ router.put(
   validate({ params: idParams, body: updateUserBody }),
   update
 );
-router.put(
-  "/:id/password",
-  requireAuth,
-  validate({ params: idParams, body: changePasswordBody }),
-  changePassword
-);
 router.delete("/:id", requireAuth, validate({ params: idParams }), deleteUser);
-router.get("/stats/:id", validate({ params: idParams }), stats);
 router.get("/find/:id", validate({ params: idParams }), getUser);
 
 router.put("/sub/:id", requireAuth, validate({ params: idParams }), subscribe);

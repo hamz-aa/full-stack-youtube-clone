@@ -36,36 +36,8 @@
   border-radius: 6px;
 }
 
-/* Whole-card click target: the title link stretches over the card, channel
-   links sit above it. */
-.card__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-.card__link:focus-visible {
-  outline: none;
-}
-.card:has(.card__link:focus-visible),
-.row:has(.card__link:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-.chan-link,
-.card__avatar {
-  position: relative;
-  z-index: 1;
-}
-.chan-link:hover {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 /* Card */
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -102,7 +74,6 @@
 
 /* Row (search results, up next) */
 .row {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;

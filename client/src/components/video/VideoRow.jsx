@@ -9,24 +9,17 @@ import Thumb from "./Thumb";
 export default memo(function VideoRow({ video, compact = false }) {
   const channel = useChannel(video.userId);
   return (
-    <div className={`row ${compact ? "row--compact" : ""}`}>
+    <Link
+      to={`/video/${video._id}`}
+      className={`row ${compact ? "row--compact" : ""}`}
+    >
       <div className="row__thumb">
         <Thumb video={video} small={compact} />
       </div>
       <div className="row__text">
-        <h3 className="row__title clamp-2">
-          <Link to={`/video/${video._id}`} className="card__link">
-            {video.title}
-          </Link>
-        </h3>
+        <h3 className="row__title clamp-2">{video.title}</h3>
         <p className="row__meta">
-          {channel ? (
-            <Link to={`/channel/${video.userId}`} className="chan-link">
-              {channel.name}
-            </Link>
-          ) : (
-            <Skeleton width={80} height={12} />
-          )}
+          {channel ? channel.name : <Skeleton width={80} height={12} />}
         </p>
         <p className="row__meta">
           {formatViews(video.views)} · {timeAgo(video.createdAt)}
@@ -35,7 +28,7 @@ export default memo(function VideoRow({ video, compact = false }) {
           <p className="row__desc clamp-2">{video.description}</p>
         )}
       </div>
-    </div>
+    </Link>
   );
 });
 

@@ -1,113 +1,17 @@
 .upload {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  max-width: 680px;
 }
-.upload__cols {
+.upload__files {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-}
-@media (min-width: 900px) {
-  .upload__cols {
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
-}
-.upload__fields {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 18px;
 }
-.upload__thumb {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-self: start;
-}
-.upload__preview {
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px dashed var(--border-strong);
-}
-.upload__preview span {
-  padding: 12px;
-}
-.upload__preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.upload__thumb-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.upload__progress {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.upload__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.drop {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 160px;
-  padding: 24px 16px;
-  border-radius: var(--radius-panel);
-  border: 2px dashed var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  text-align: center;
-  cursor: pointer;
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease;
-}
-.drop:hover,
-.drop--over {
-  border-color: var(--accent);
-  background: var(--raised);
-}
-.drop:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-.drop--error {
-  border-color: var(--danger);
-}
-.drop__file {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
-  color: var(--accent-ink);
-}
-.drop__name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-  color: var(--text);
-}
-.drop__meta {
-  font-size: 13px;
-  color: var(--muted);
+input[type="file"].input {
+  padding: 10px 14px;
+  min-height: 48px;
 }
 .input:disabled {
   opacity: 0.55;

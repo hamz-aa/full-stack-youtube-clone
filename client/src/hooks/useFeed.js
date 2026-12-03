@@ -79,11 +79,5 @@ export default function useFeed(fetchPage, key, pageSize = 12) {
     [load, state.page, state.items.length]
   );
 
-  // Local edits (optimistic removal and rollback) without refetching.
-  const mutate = useCallback(
-    (fn) => setState((s) => ({ ...s, items: fn(s.items) })),
-    []
-  );
-
-  return { ...state, loadMore, retry, mutate };
+  return { ...state, loadMore, retry };
 }

@@ -105,15 +105,6 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
-  // Profile edits: replace the stored user.
-  const updateUser = useCallback((next) => setUser(next), []);
-
-  // A fresh session from the server (e.g. after a password change).
-  const applySession = useCallback(
-    (data) => startSession(data),
-    [startSession]
-  );
-
   const value = useMemo(
     () => ({
       user,
@@ -123,20 +114,8 @@ export function AuthProvider({ children }) {
       signInWithGoogle,
       signOut,
       setSubscribed,
-      updateUser,
-      applySession,
     }),
-    [
-      user,
-      status,
-      signIn,
-      signUp,
-      signInWithGoogle,
-      signOut,
-      setSubscribed,
-      updateUser,
-      applySession,
-    ]
+    [user, status, signIn, signUp, signInWithGoogle, signOut, setSubscribed]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

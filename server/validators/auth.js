@@ -34,13 +34,8 @@ export const googleBody = z.object({ idToken: z.string().min(10).max(5000) });
 export const updateUserBody = z
   .object({
     name: name.optional(),
-    about: z.string().trim().max(500).optional(),
+    email: email.optional(),
+    password: password.optional(),
     img: httpUrl.optional(),
-    imgKey: z.string().trim().max(200).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, "Nothing to update");
-
-export const changePasswordBody = z.object({
-  currentPassword: z.string().min(1, "Enter your current password").max(72),
-  newPassword: password,
-});

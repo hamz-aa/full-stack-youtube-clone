@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import api from "../api";
 import { EmptyState, ErrorState } from "../components/State";
 import Avatar from "../components/ui/Avatar";
@@ -10,7 +10,6 @@ import Player from "../components/watch/Player";
 import ReactionButtons from "../components/watch/ReactionButtons";
 import SubscribeButton from "../components/watch/SubscribeButton";
 import UpNext from "../components/watch/UpNext";
-import { useAuth } from "../context/AuthContext";
 import useApi from "../hooks/useApi";
 import useChannel from "../hooks/useChannel";
 import useDocumentTitle from "../hooks/useDocumentTitle";
@@ -73,8 +72,6 @@ export default function Watch() {
     setData,
   } = useApi(() => api.get(`/videos/find/${id}`).then((r) => r.data), id);
   const channel = useChannel(video?.userId);
-  const { user } = useAuth();
-  const uid = user?._id;
   useDocumentTitle(video?.title);
 
   // Count the view once per visit; the server rate-limits repeats.
@@ -87,21 +84,6 @@ export default function Watch() {
     // Only when a different video has loaded.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video?._id]);
-
-  // Record the watch in history: once per browser session and video.
-  useEffect(() => {
-    if (!video?._id || !uid) return;
-    const KEY = "kinora.watched";
-    try {
-      const seen = JSON.parse(sessionStorage.getItem(KEY) ?? "[]");
-      const mark = `${uid}:${video._id}`;
-      if (seen.includes(mark)) return;
-      sessionStorage.setItem(KEY, JSON.stringify([...seen, mark]));
-    } catch {
-      // Storage unavailable: fall through and record.
-    }
-    api.put(`/history/${video._id}`).catch(() => {});
-  }, [video?._id, uid]);
 
   if (status === "error") {
     const code = error?.response?.status;
@@ -136,24 +118,14 @@ export default function Watch() {
           <h1 className="watch__title">{video.title}</h1>
           <div className="watch__channel">
             <div className="watch__who">
-              <Link
-                to={`/channel/${video.userId}`}
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <Avatar
-                  name={channel?.name ?? "?"}
-                  src={channel?.img}
-                  size={46}
-                />
-              </Link>
+              <Avatar
+                name={channel?.name ?? "?"}
+                src={channel?.img}
+                size={46}
+              />
               <div className="watch__whotext">
                 <p className="watch__name">
-                  {channel ? (
-                    <Link to={`/channel/${video.userId}`}>{channel.name}</Link>
-                  ) : (
-                    <Skeleton width={110} height={16} />
-                  )}
+                  {channel?.name ?? <Skeleton width={110} height={16} />}
                 </p>
                 <p className="watch__subs">
                   {channel ? (

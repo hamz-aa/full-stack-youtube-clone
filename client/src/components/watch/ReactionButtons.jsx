@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../api";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import useSaved from "../../hooks/useSaved";
 import { formatCount } from "../../utils/format";
 import Button from "../ui/Button";
 
@@ -21,7 +20,6 @@ export default function ReactionButtons({ video }) {
     setDislikes(video.dislikes ?? []);
   }, [video._id, video.likes, video.dislikes]);
 
-  const { saved, toggle: toggleSaved } = useSaved(video._id);
   const uid = user?._id;
   const liked = Boolean(uid && likes.includes(uid));
   const disliked = Boolean(uid && dislikes.includes(uid));
@@ -95,10 +93,11 @@ export default function ReactionButtons({ video }) {
       <Button
         variant="raised"
         icon="library"
-        pressed={saved}
-        onClick={toggleSaved}
+        onClick={() =>
+          notify("Saving is coming soon, along with your Library.")
+        }
       >
-        {saved ? "Saved" : "Save"}
+        Save
       </Button>
     </div>
   );

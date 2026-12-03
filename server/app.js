@@ -11,10 +11,6 @@ import authRoute from "./routes/auth.js";
 import userRoute from "./routes/users.js";
 import videoRoute from "./routes/videos.js";
 import commentRoute from "./routes/comments.js";
-import libraryRoute from "./routes/library.js";
-import historyRoute from "./routes/history.js";
-import uploadRoute from "./routes/uploads.js";
-import { storage } from "./storage/index.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { openapi } from "./docs/openapi.js";
@@ -43,10 +39,6 @@ export const createApp = () => {
     res.status(db ? 200 : 503).json({ status: db ? "ok" : "degraded", db });
   });
 
-  // Uploaded files (local driver), before the rate limiter: a player makes
-  // many range requests while seeking.
-  if (storage.middleware) app.use("/api/files", storage.middleware());
-
   app.use(globalLimiter);
   app.use(express.json({ limit: "10kb" }));
   app.use(cookieParser());
@@ -64,9 +56,6 @@ export const createApp = () => {
   app.use("/api/users", userRoute);
   app.use("/api/videos", videoRoute);
   app.use("/api/comments", commentRoute);
-  app.use("/api/uploads", uploadRoute);
-  app.use("/api/library", libraryRoute);
-  app.use("/api/history", historyRoute);
 
   app.use(notFound);
   app.use(errorHandler);
