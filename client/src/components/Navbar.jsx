@@ -87,6 +87,11 @@ const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  const handleSearch = () => {
+    const q = query.trim();
+    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+  };
+
   const handleLogout = async () => {
     try {
       await api.post("/auth/logout");
@@ -106,8 +111,12 @@ const Navbar = () => {
             <Input
               placeholder="Search"
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             />
-            <SearchOutlined onClick={() => navigate(`/search?q=${query}`)} />
+            <SearchOutlined
+              onClick={handleSearch}
+              style={{ cursor: "pointer" }}
+            />
           </Search>
           {currentUser ? (
             <User>
