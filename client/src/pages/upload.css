@@ -1,0 +1,19 @@
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 680px;
+}
+.upload__files {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+input[type="file"].input {
+  padding: 10px 14px;
+  min-height: 48px;
+}
+.input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
