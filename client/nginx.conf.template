@@ -26,6 +26,10 @@ server {
   # first-party and no CORS is involved. Resolved at request time so nginx
   # still starts when the API is not up yet.
   location /api/ {
+    # Video uploads (the API enforces its own, smaller limit).
+    client_max_body_size 2g;
+    proxy_request_buffering off;
+    proxy_read_timeout 300s;
     resolver 127.0.0.11 valid=10s ipv6=off;
     set $api ${API_UPSTREAM};
     proxy_pass $api;
