@@ -39,6 +39,9 @@
     padding: 20px;
     border-radius: 22px;
   }
+  .channel__info {
+    flex: 0 0 auto;
+  }
 }
 
 .tabs {
