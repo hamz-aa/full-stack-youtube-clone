@@ -142,10 +142,18 @@ const Video = () => {
           `/users/find/${videoRes.data.userId}`,
           { withCredentials: true, credentials: "include" }
         );
-        // Fire and forget: the server rate-limits views per client and video.
-        api.put(`/videos/view/${videoRes.data._id}`).catch(() => {});
         setChannel(channelRes.data);
         dispatch(fetchSuccess(videoRes.data));
+        // The server rate-limits views per client and video; when it counts
+        // the view it returns the new total, otherwise keep the fetched one.
+        try {
+          const viewRes = await api.put(`/videos/view/${videoRes.data._id}`);
+          dispatch(
+            fetchSuccess({ ...videoRes.data, views: viewRes.data.views })
+          );
+        } catch {
+          // View not counted (rate limited): nothing to update.
+        }
       } catch (error) {
         console.log(error);
       }
@@ -155,23 +163,41 @@ const Video = () => {
   }, [path]);
 
   const handleLike = async () => {
-    if (!currentUser) return;
-    await api.put(`/users/like/${currentVideo._id}`);
-    dispatch(like(currentUser._id));
+    if (!currentUser || !currentVideo) return;
+    try {
+      await api.put(`/users/like/${currentVideo._id}`);
+      dispatch(like(currentUser._id));
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const handleDislike = async () => {
-    if (!currentUser) return;
-    await api.put(`/users/dislike/${currentVideo._id}`);
-    dispatch(dislike(currentUser._id));
+    if (!currentUser || !currentVideo) return;
+    try {
+      await api.put(`/users/dislike/${currentVideo._id}`);
+      dispatch(dislike(currentUser._id));
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const handleSub = async () => {
-    if (!currentUser) return;
-    currentUser.subscribedUsers.includes(channel._id)
-      ? await api.put(`/users/unsub/${channel._id}`)
-      : await api.put(`/users/sub/${channel._id}`);
-    dispatch(subscription(channel._id));
+    if (!currentUser || !channel._id) return;
+    try {
+      const subscribed = currentUser.subscribedUsers.includes(channel._id);
+      await api.put(`/users/${subscribed ? "unsub" : "sub"}/${channel._id}`);
+      dispatch(subscription(channel._id));
+      setChannel((prev) => ({
+        ...prev,
+        subscribers: Math.max(
+          0,
+          (prev.subscribers ?? 0) + (subscribed ? -1 : 1)
+        ),
+      }));
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
@@ -187,8 +213,8 @@ const Video = () => {
         <Title>{currentVideo?.title}</Title>
         <Details>
           <Info>
-            {currentVideo?.views + 1 || 0} views •{" "}
-            {format(currentVideo?.createdAt)}
+            {currentVideo?.views ?? 0} views •{" "}
+            {currentVideo && format(currentVideo.createdAt)}
           </Info>
           <Buttons>
             <Button onClick={handleLike}>
@@ -234,9 +260,12 @@ const Video = () => {
           </Subscribe>
         </Channel>
         <Hr />
-        <Comments videoId={currentVideo?._id} />
+        <Comments
+          videoId={currentVideo?._id}
+          videoOwnerId={currentVideo?.userId}
+        />
       </Content>
-      <Recommendation tags={currentVideo?.tags} />
+      <Recommendation tags={currentVideo?.tags} videoId={currentVideo?._id} />
     </Container>
   );
 };
