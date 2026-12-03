@@ -11,10 +11,13 @@ import Search from "./pages/Search";
 
 const Container = styled.div`
   display: flex;
+  min-height: 100vh;
+  background-color: ${({ theme }) => theme.bg};
 `;
 
 const Main = styled.div`
   flex: 7;
+  min-height: 100vh;
   background-color: ${({ theme }) => theme.bg};
 `;
 
