@@ -29,11 +29,28 @@ const Input = styled.input`
   width: 100%;
 `;
 
-const Comments = ({ videoId }) => {
+const Button = styled.button`
+  background-color: transparent;
+  border: 1px solid #3ea6ff;
+  color: #3ea6ff;
+  border-radius: 3px;
+  padding: 6px 14px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+`;
+
+const Comments = ({ videoId, videoOwnerId }) => {
   const { currentUser } = useSelector((state) => state.user);
   const [comments, setComments] = useState([]);
+  const [text, setText] = useState("");
 
   useEffect(() => {
+    if (!videoId) return;
     const fetchComments = async () => {
       try {
         const res = await api.get(`/comments/${videoId}`, {
@@ -48,14 +65,55 @@ const Comments = ({ videoId }) => {
     fetchComments();
   }, [videoId]);
 
+  const handleAdd = async () => {
+    const desc = text.trim();
+    if (!currentUser || !desc) return;
+    try {
+      const res = await api.post("/comments", { videoId, desc });
+      setComments((prev) => [res.data, ...prev]);
+      setText("");
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleDelete = async (commentId) => {
+    try {
+      await api.delete(`/comments/${commentId}`);
+      setComments((prev) => prev.filter((c) => c._id !== commentId));
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const canDelete = (comment) =>
+    Boolean(currentUser) &&
+    (comment.userId === currentUser._id || videoOwnerId === currentUser._id);
+
   return (
     <Container>
       <NewComment>
         <Avatar src={currentUser?.img || "/assets/no-profile.jpg"} />
-        <Input placeholder="Add a Comment..." />
+        <Input
+          placeholder={
+            currentUser ? "Add a Comment..." : "Sign in to add a comment"
+          }
+          value={text}
+          disabled={!currentUser}
+          maxLength={1000}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+        />
+        <Button onClick={handleAdd} disabled={!currentUser || !text.trim()}>
+          Comment
+        </Button>
       </NewComment>
       {comments.map((comment) => (
-        <Comment key={comment._id} comment={comment} />
+        <Comment
+          key={comment._id}
+          comment={comment}
+          onDelete={canDelete(comment) ? handleDelete : undefined}
+        />
       ))}
     </Container>
   );

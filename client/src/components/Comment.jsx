@@ -2,6 +2,7 @@
 import api from "../api";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { format } from "timeago.js";
 
 const Container = styled.div`
   display: flex;
@@ -13,6 +14,20 @@ const Avatar = styled.img`
   width: 50px;
   height: 50px;
   border-radius: 50%;
+`;
+
+const DeleteButton = styled.button`
+  align-self: flex-start;
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: ${({ theme }) => theme.textSoft};
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    color: #ff6b6b;
+  }
 `;
 
 const Details = styled.div`
@@ -38,8 +53,8 @@ const Text = styled.span`
   font-size: 14px;
 `;
 
-const Comment = ({ comment }) => {
-  const [channel, setChannel] = useState([]);
+const Comment = ({ comment, onDelete }) => {
+  const [channel, setChannel] = useState({});
 
   useEffect(() => {
     const fetchComment = async () => {
@@ -61,10 +76,15 @@ const Comment = ({ comment }) => {
       <Avatar src={channel.img || "/assets/no-profile.jpg"} />
       <Details>
         <Name>
-          {channel.name} <Date>1 day ago</Date>
+          {channel.name} <Date>{format(comment.createdAt)}</Date>
         </Name>
         <Text>{comment.desc}</Text>
       </Details>
+      {onDelete && (
+        <DeleteButton onClick={() => onDelete(comment._id)}>
+          Delete
+        </DeleteButton>
+      )}
     </Container>
   );
 };
