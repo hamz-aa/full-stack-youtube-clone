@@ -1,0 +1,30 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 640px;
+}
+.settings__card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.settings__title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+.settings__avatar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+@media (max-width: 767px) {
+  .settings__card {
+    padding: 18px;
+  }
+}
