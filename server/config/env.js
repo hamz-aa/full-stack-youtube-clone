@@ -17,6 +17,14 @@ const schema = z.object({
   // Comma-separated list of allowed browser origins.
   CLIENT_URL: z.string().min(1, "CLIENT_URL is required"),
   COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
+  // Secure flag on the refresh cookie. Defaults to on in production. It must
+  // stay on when SameSite=none. Set "false" only for plain-HTTP staging.
+  COOKIE_SECURE: z.enum(["true", "false"]).optional(),
+  // Optional cookie Domain (e.g. ".example.com" to share it across subdomains).
+  COOKIE_DOMAIN: optionalString,
+  LOG_LEVEL: z
+    .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
+    .optional(),
   // Number of reverse proxies in front of the API (for correct client IPs).
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   // Firebase Admin (optional): without these, /auth/google answers 503.
@@ -56,10 +64,12 @@ const clientOrigins = raw.CLIENT_URL.split(",")
   })
   .filter(Boolean);
 
-if (raw.COOKIE_SAMESITE === "none" && raw.NODE_ENV !== "production") {
-  problems.push(
-    "COOKIE_SAMESITE=none requires NODE_ENV=production (Secure cookie)"
-  );
+const cookieSecure = raw.COOKIE_SECURE
+  ? raw.COOKIE_SECURE === "true"
+  : raw.NODE_ENV === "production";
+
+if (raw.COOKIE_SAMESITE === "none" && !cookieSecure) {
+  problems.push("COOKIE_SAMESITE=none requires a Secure cookie (HTTPS)");
 }
 
 if (problems.length) {
@@ -79,5 +89,7 @@ export const env = {
   clientOrigins,
   isProd: raw.NODE_ENV === "production",
   isTest: raw.NODE_ENV === "test",
+  cookieSecure,
+  logLevel: raw.LOG_LEVEL ?? (raw.NODE_ENV === "test" ? "silent" : "info"),
   firebaseConfigured: firebaseVars.every(Boolean),
 };

@@ -41,7 +41,7 @@ export const deleteVideo = asyncHandler(async (req, res) => {
 });
 
 export const getVideo = asyncHandler(async (req, res) => {
-  const video = await Video.findById(req.params.id);
+  const video = await Video.findById(req.params.id).lean();
   if (!video) throw createError(404, "Video not found!");
   res.status(200).json(video);
 });
@@ -61,7 +61,8 @@ export const trend = asyncHandler(async (req, res) => {
   const videos = await Video.find()
     .sort({ views: -1, createdAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
   res.status(200).json(videos);
 });
 
@@ -70,7 +71,8 @@ export const latest = asyncHandler(async (req, res) => {
   const videos = await Video.find()
     .sort({ createdAt: -1, _id: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
   res.status(200).json(videos);
 });
 
@@ -81,14 +83,17 @@ export const random = asyncHandler(async (req, res) => {
 });
 
 export const subscribed = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user.id).select("subscribedUsers");
+  const user = await User.findById(req.user.id)
+    .select("subscribedUsers")
+    .lean();
   if (!user) throw createError(401, "You are not authenticated!");
 
   const { skip, limit } = paginate(req.valid.query);
   const videos = await Video.find({ userId: { $in: user.subscribedUsers } })
     .sort({ createdAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
   res.status(200).json(videos);
 });
 
@@ -98,7 +103,8 @@ export const getByTags = asyncHandler(async (req, res) => {
   const videos = await Video.find({ tags: { $in: tags } })
     .sort({ views: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
   res.status(200).json(videos);
 });
 
@@ -110,6 +116,7 @@ export const getBySearch = asyncHandler(async (req, res) => {
   })
     .sort({ createdAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
   res.status(200).json(videos);
 });

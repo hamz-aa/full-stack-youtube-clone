@@ -59,7 +59,7 @@ export const deleteUser = asyncHandler(async (req, res) => {
 });
 
 export const getUser = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id).select(PUBLIC_FIELDS);
+  const user = await User.findById(req.params.id).select(PUBLIC_FIELDS).lean();
   if (!user) throw createError(404, "User not found!");
   res.status(200).json(user);
 });

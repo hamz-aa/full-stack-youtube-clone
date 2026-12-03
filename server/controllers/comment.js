@@ -20,7 +20,7 @@ export const deleteComment = asyncHandler(async (req, res) => {
   const comment = await Comment.findById(req.params.id);
   if (!comment) throw createError(404, "Comment not found!");
 
-  const video = await Video.findById(comment.videoId).select("userId");
+  const video = await Video.findById(comment.videoId).select("userId").lean();
   const isAuthor = comment.userId === req.user.id;
   const isVideoOwner = video?.userId === req.user.id;
   if (!isAuthor && !isVideoOwner) {
@@ -39,6 +39,7 @@ export const getComments = asyncHandler(async (req, res) => {
   const comments = await Comment.find({ videoId: req.params.videoId })
     .sort({ createdAt: -1 })
     .skip(skip)
-    .limit(limit);
+    .limit(limit)
+    .lean();
   res.status(200).json(comments);
 });

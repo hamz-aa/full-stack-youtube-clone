@@ -1,7 +1,8 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import morgan from "morgan";
+import compression from "compression";
+import swaggerUi from "swagger-ui-express";
 import cookieParser from "cookie-parser";
 import { sanitize } from "./middleware/sanitize.js";
 import mongoose from "mongoose";
@@ -11,6 +12,8 @@ import userRoute from "./routes/users.js";
 import videoRoute from "./routes/videos.js";
 import commentRoute from "./routes/comments.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { openapi } from "./docs/openapi.js";
 import { globalLimiter } from "./middleware/rateLimiters.js";
 
 export const createApp = () => {
@@ -18,7 +21,9 @@ export const createApp = () => {
   app.disable("x-powered-by");
   app.set("trust proxy", env.TRUST_PROXY);
 
+  app.use(requestLogger);
   app.use(helmet());
+  app.use(compression());
   app.use(
     cors({
       origin: (origin, cb) =>
@@ -28,8 +33,6 @@ export const createApp = () => {
       methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     })
   );
-  if (env.NODE_ENV === "development") app.use(morgan("dev"));
-  else if (env.isProd) app.use(morgan("combined"));
 
   app.get("/health", (_req, res) => {
     const db = mongoose.connection.readyState === 1;
@@ -40,6 +43,14 @@ export const createApp = () => {
   app.use(express.json({ limit: "10kb" }));
   app.use(cookieParser());
   app.use(sanitize);
+
+  // API reference (OpenAPI 3). Raw spec at /api/openapi.json.
+  app.get("/api/openapi.json", (_req, res) => res.json(openapi));
+  app.use(
+    "/api/docs",
+    swaggerUi.serve,
+    swaggerUi.setup(openapi, { customSiteTitle: "Kinora API" })
+  );
 
   app.use("/api/auth", authRoute);
   app.use("/api/users", userRoute);

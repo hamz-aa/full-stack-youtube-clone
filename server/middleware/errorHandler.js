@@ -1,4 +1,3 @@
-import { env } from "../config/env.js";
 import { HttpError, createError } from "../utils/httpError.js";
 
 export const notFound = (req, _res, next) =>
@@ -33,7 +32,7 @@ export const errorHandler = (err, req, res, _next) => {
 
   // Hide details of unexpected errors; deliberate HttpErrors (e.g. 503) pass.
   if (status >= 500 && !(err instanceof HttpError)) {
-    if (!env.isTest) console.error(err);
+    req.log?.error({ err }, "unhandled error");
     message = "Something went wrong!";
     errors = undefined;
   }
@@ -43,5 +42,6 @@ export const errorHandler = (err, req, res, _next) => {
     status,
     message,
     ...(errors ? { errors } : {}),
+    ...(status >= 500 && req.id ? { requestId: req.id } : {}),
   });
 };
