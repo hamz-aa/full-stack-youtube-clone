@@ -43,8 +43,13 @@ export default function TopBar({ mobile }) {
           />
         ) : (
           <>
-            <Button to="/upload" icon="plus">
-              Upload
+            <Button
+              to="/upload"
+              icon="plus"
+              className="topbar__upload"
+              aria-label="Upload"
+            >
+              <span className="topbar__upload-text">Upload</span>
             </Button>
             <IconButton
               icon={theme === "dark" ? "sun" : "moon"}

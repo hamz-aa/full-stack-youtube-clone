@@ -96,6 +96,9 @@
   color: var(--muted);
   min-height: 18px;
 }
+.watch__actions .btn {
+  flex: 0 0 auto;
+}
 .watch__actions {
   display: flex;
   gap: 10px;
@@ -285,7 +288,8 @@
 }
 .player__bar {
   position: relative;
-  height: 20px;
+  height: 44px;
+  margin: -12px 0;
   display: flex;
   align-items: center;
   cursor: pointer;

@@ -15,7 +15,7 @@
     "build": "npm run build --prefix client",
     "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"client/*.{js,cjs,html}\" \"server/**/*.{js,cjs}\"",
     "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"client/*.{js,cjs,html}\" \"server/**/*.{js,cjs}\"",
-    "test": "npm test --prefix server"
+    "test": "npm test --prefix server && npm test --prefix client"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

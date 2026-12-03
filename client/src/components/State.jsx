@@ -1,13 +1,20 @@
 import Button from "./ui/Button";
 import Icon from "./ui/Icon";
 
-export function EmptyState({ icon = "film", title, text, action }) {
+export function EmptyState({
+  icon = "film",
+  title,
+  text,
+  action,
+  heading = "h2",
+}) {
+  const Heading = heading;
   return (
     <div className="state">
       <span className="state__icon">
         <Icon name={icon} size={32} />
       </span>
-      <h2 className="state__title">{title}</h2>
+      <Heading className="state__title">{title}</Heading>
       {text && <p className="state__text">{text}</p>}
       {action}
     </div>

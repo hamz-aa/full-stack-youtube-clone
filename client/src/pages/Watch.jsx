@@ -91,6 +91,7 @@ export default function Watch() {
       <div className="page">
         {code === 404 || code === 400 ? (
           <EmptyState
+            heading="h1"
             icon="film"
             title="Video not found"
             text="It may have been removed, or the link is wrong."

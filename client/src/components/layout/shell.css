@@ -36,6 +36,8 @@
 }
 .topbar__logo {
   display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   flex: 0 0 auto;
   border-radius: 12px;
 }
@@ -316,4 +318,14 @@
 .tab--accent.active .tab__pill {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+@media (max-width: 1099px) {
+  .topbar__upload {
+    width: 44px;
+    padding: 0;
+  }
+  .topbar__upload-text {
+    display: none;
+  }
 }

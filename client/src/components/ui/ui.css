@@ -18,6 +18,9 @@
     background 0.2s ease,
     color 0.2s ease;
 }
+.btn svg {
+  flex: 0 0 auto;
+}
 .btn--sm {
   padding: 0 16px;
   font-size: 14px;
@@ -99,7 +102,7 @@
 /* Chips */
 .chip {
   flex: 0 0 auto;
-  height: 40px;
+  height: 44px;
   padding: 0 18px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);

@@ -8,6 +8,7 @@ export default function NotFound() {
   return (
     <div className="page">
       <EmptyState
+        heading="h1"
         icon="alert"
         title="This page does not exist"
         text="The link may be broken, or the page may have moved."

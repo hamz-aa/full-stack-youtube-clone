@@ -47,6 +47,7 @@ export default function Upload() {
     return (
       <div className="page">
         <EmptyState
+          heading="h1"
           icon="upload"
           title="Sign in to upload"
           text="You need an account to share videos on Kinora."
