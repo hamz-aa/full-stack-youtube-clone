@@ -48,11 +48,13 @@
 }
 .tabs__tab {
   height: 48px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
   padding: 0 18px;
   font-size: 15px;
   font-weight: 600;
   color: var(--muted);
-  border-bottom: 3px solid transparent;
   margin-bottom: -1px;
 }
 .tabs__tab:hover {
