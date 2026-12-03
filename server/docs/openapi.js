@@ -54,7 +54,7 @@ export const openapi = {
       "A 7-day refresh token lives in an httpOnly cookie scoped to `/api/auth`; call `POST /auth/refresh` to get a new access token.\n\n" +
       "**Errors** share one shape: `{ success: false, status, message, errors? }`. " +
       "Server errors (5xx) also carry `requestId`, matching the `X-Request-Id` response header and the server logs.\n\n" +
-      "**Rate limits:** 300 requests/min per client overall, 30 per 15 min on `/auth/*`, 1 counted view per client and video per 10 min.",
+      "**Rate limits:** 300 requests/min per client overall, 30 per 15 min on `/auth/*`, 1 counted view per client and video per 10 min, 40 uploads per hour.",
     license: { name: "MIT" },
   },
   servers: [{ url: "/api", description: "This server" }],
@@ -63,6 +63,9 @@ export const openapi = {
     { name: "Users" },
     { name: "Videos" },
     { name: "Comments" },
+    { name: "Uploads" },
+    { name: "Library" },
+    { name: "History" },
   ],
   paths: {
     "/auth/signup": {
@@ -180,6 +183,52 @@ export const openapi = {
         },
       },
     },
+    "/users/stats/{id}": {
+      get: {
+        tags: ["Users"],
+        summary: "Video count and total views of a channel",
+        parameters: [idParam()],
+        responses: {
+          200: {
+            description: "Stats",
+            content: json({
+              type: "object",
+              properties: {
+                videoCount: { type: "integer" },
+                totalViews: { type: "integer" },
+              },
+            }),
+          },
+        },
+      },
+    },
+    "/users/{id}/password": {
+      put: {
+        tags: ["Users"],
+        summary:
+          "Change your password (needs the current one); other sessions are signed out",
+        security: secured,
+        parameters: [idParam()],
+        requestBody: {
+          required: true,
+          content: json({
+            type: "object",
+            required: ["currentPassword", "newPassword"],
+            properties: {
+              currentPassword: { type: "string" },
+              newPassword: { type: "string", minLength: 8, maxLength: 72 },
+            },
+          }),
+        },
+        responses: {
+          200: { description: "New session", content: json(ref("Session")) },
+          400: err(
+            "Wrong current password, weak new password or Google account"
+          ),
+          403: err("Not your account"),
+        },
+      },
+    },
     "/users/{id}": {
       put: {
         tags: ["Users"],
@@ -191,14 +240,22 @@ export const openapi = {
           content: json({
             type: "object",
             properties: {
-              name: { type: "string" },
+              name: { type: "string", minLength: 3, maxLength: 30 },
+              about: { type: "string", maxLength: 500 },
               img: { type: "string", format: "uri" },
+              imgKey: {
+                type: "string",
+                description:
+                  "Key of an image uploaded via POST /uploads/image (sets the avatar and removes the previous uploaded one)",
+              },
             },
           }),
         },
         responses: {
           200: { description: "Updated user", content: json(ref("User")) },
+          400: err("Validation failed"),
           403: err("Not your account"),
+          409: err("Username already taken"),
         },
       },
       delete: {
@@ -272,7 +329,7 @@ export const openapi = {
       post: {
         tags: ["Videos"],
         summary:
-          "Publish a video (media is hosted elsewhere, e.g. Firebase Storage)",
+          "Publish a video from files uploaded via /uploads (videoKey, imgKey) or from external URLs",
         security: secured,
         requestBody: { required: true, content: json(ref("VideoInput")) },
         responses: {
@@ -280,6 +337,35 @@ export const openapi = {
           400: err("Validation failed"),
           401: err("Not signed in"),
         },
+      },
+    },
+    "/videos/mine": {
+      get: {
+        tags: ["Videos"],
+        summary: "Your own videos, newest first",
+        security: secured,
+        parameters: pageParams,
+        responses: { 200: videoList, 401: err("Not signed in") },
+      },
+    },
+    "/videos/user/{id}": {
+      get: {
+        tags: ["Videos"],
+        summary: "A channel's videos",
+        parameters: [
+          idParam("id", "Channel (user) id"),
+          {
+            name: "sort",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: ["new", "popular"],
+              default: "new",
+            },
+          },
+          ...pageParams,
+        ],
+        responses: { 200: videoList },
       },
     },
     "/videos/{id}": {
@@ -297,7 +383,8 @@ export const openapi = {
       },
       delete: {
         tags: ["Videos"],
-        summary: "Delete your video and its comments",
+        summary:
+          "Delete your video with its comments, saves, history rows and stored files",
         security: secured,
         parameters: [idParam()],
         responses: {
@@ -405,7 +492,7 @@ export const openapi = {
     "/comments": {
       post: {
         tags: ["Comments"],
-        summary: "Comment on a video",
+        summary: "Comment on a video, or reply to a top-level comment",
         security: secured,
         requestBody: {
           required: true,
@@ -414,40 +501,261 @@ export const openapi = {
             required: ["videoId", "desc"],
             properties: {
               videoId: id,
+              parentId: { ...id, description: "Top-level comment to reply to" },
               desc: { type: "string", maxLength: 1000 },
             },
           }),
         },
         responses: {
           201: { description: "Created", content: json(ref("Comment")) },
-          404: err("Video not found"),
+          400: err("Replies to replies are not allowed"),
+          404: err("Video or parent comment not found"),
         },
       },
     },
     "/comments/{videoId}": {
       get: {
         tags: ["Comments"],
-        summary: "Comments of a video, newest first",
+        summary:
+          "Top-level comments of a video, newest first, with the total count (replies included)",
+        description: "Send a bearer token to get the `liked` flags.",
         parameters: [idParam("videoId", "Video id"), ...pageParams],
         responses: {
           200: {
             description: "A page of comments",
+            content: json({
+              type: "object",
+              properties: {
+                comments: { type: "array", items: ref("Comment") },
+                total: { type: "integer" },
+              },
+            }),
+          },
+        },
+      },
+    },
+    "/comments/{id}/replies": {
+      get: {
+        tags: ["Comments"],
+        summary: "Replies of a comment, oldest first",
+        parameters: [idParam("id", "Top-level comment id"), ...pageParams],
+        responses: {
+          200: {
+            description: "A page of replies",
             content: json({ type: "array", items: ref("Comment") }),
           },
         },
       },
     },
-    "/comments/{id}": {
-      delete: {
+    "/comments/{id}/like": {
+      put: {
         tags: ["Comments"],
-        summary: "Delete a comment (its author or the video owner)",
+        summary: "Like a comment (idempotent)",
         security: secured,
         parameters: [idParam()],
         responses: {
-          200: { description: "Deleted" },
+          200: {
+            description: "New like state",
+            content: json({
+              type: "object",
+              properties: {
+                likeCount: { type: "integer" },
+                liked: { type: "boolean" },
+              },
+            }),
+          },
+          404: err("Not found"),
+        },
+      },
+    },
+    "/comments/{id}/unlike": {
+      put: {
+        tags: ["Comments"],
+        summary: "Remove your like (idempotent)",
+        security: secured,
+        parameters: [idParam()],
+        responses: {
+          200: { description: "New like state" },
+          404: err("Not found"),
+        },
+      },
+    },
+    "/comments/{id}": {
+      put: {
+        tags: ["Comments"],
+        summary: "Edit a comment (author only)",
+        security: secured,
+        parameters: [idParam()],
+        requestBody: {
+          required: true,
+          content: json({
+            type: "object",
+            required: ["desc"],
+            properties: { desc: { type: "string", maxLength: 1000 } },
+          }),
+        },
+        responses: {
+          200: { description: "Updated", content: json(ref("Comment")) },
+          403: err("Not the author"),
+          404: err("Not found"),
+        },
+      },
+      delete: {
+        tags: ["Comments"],
+        summary:
+          "Delete a comment (its author or the video owner); replies go with it",
+        security: secured,
+        parameters: [idParam()],
+        responses: {
+          200: {
+            description:
+              "Deleted; `removed` counts the comment and its replies",
+          },
           403: err("Not allowed"),
           404: err("Not found"),
         },
+      },
+    },
+    "/uploads/video": {
+      post: {
+        tags: ["Uploads"],
+        summary:
+          "Upload a video file (MP4, WebM or Ogg; real type checked, default max 200 MB)",
+        security: secured,
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                required: ["file"],
+                properties: { file: { type: "string", format: "binary" } },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "Stored", content: json(ref("Upload")) },
+          401: err("Not signed in"),
+          413: err("File too large"),
+          415: err("Not a video file"),
+          429: err("Upload rate limit"),
+        },
+      },
+    },
+    "/uploads/image": {
+      post: {
+        tags: ["Uploads"],
+        summary:
+          "Upload an image (JPEG, PNG or WebP; default max 5 MB) for a thumbnail or avatar",
+        security: secured,
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                required: ["file"],
+                properties: { file: { type: "string", format: "binary" } },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: "Stored", content: json(ref("Upload")) },
+          401: err("Not signed in"),
+          413: err("File too large"),
+          415: err("Not an image"),
+        },
+      },
+    },
+    "/files/{key}": {
+      get: {
+        tags: ["Uploads"],
+        summary:
+          "Serve an uploaded file (local storage driver only). Supports HTTP range requests.",
+        parameters: [
+          {
+            name: "key",
+            in: "path",
+            required: true,
+            schema: { type: "string" },
+            description: "e.g. videos/<userId>/<uuid>.mp4",
+          },
+          { name: "Range", in: "header", schema: { type: "string" } },
+        ],
+        responses: {
+          200: { description: "The file" },
+          206: { description: "Partial content" },
+          404: err("Not found"),
+        },
+      },
+    },
+    "/library": {
+      get: {
+        tags: ["Library"],
+        summary: "Your saved videos, most recently saved first",
+        security: secured,
+        parameters: pageParams,
+        responses: { 200: videoList, 401: err("Not signed in") },
+      },
+    },
+    "/library/{videoId}": {
+      get: {
+        tags: ["Library"],
+        summary: "Is this video saved?",
+        security: secured,
+        parameters: [idParam("videoId", "Video id")],
+        responses: { 200: { description: "{ saved: boolean }" } },
+      },
+      put: {
+        tags: ["Library"],
+        summary: "Save a video (idempotent)",
+        security: secured,
+        parameters: [idParam("videoId", "Video id")],
+        responses: { 200: { description: "Saved" }, 404: err("No such video") },
+      },
+      delete: {
+        tags: ["Library"],
+        summary: "Remove a video from your library (idempotent)",
+        security: secured,
+        parameters: [idParam("videoId", "Video id")],
+        responses: { 200: { description: "Removed" } },
+      },
+    },
+    "/history": {
+      get: {
+        tags: ["History"],
+        summary:
+          "Your watch history, most recent first (each video has watchedAt)",
+        security: secured,
+        parameters: pageParams,
+        responses: { 200: videoList, 401: err("Not signed in") },
+      },
+      delete: {
+        tags: ["History"],
+        summary: "Clear your whole watch history",
+        security: secured,
+        responses: { 200: { description: "Cleared" } },
+      },
+    },
+    "/history/{videoId}": {
+      put: {
+        tags: ["History"],
+        summary: "Record a watch (idempotent: moves the video to the top)",
+        security: secured,
+        parameters: [idParam("videoId", "Video id")],
+        responses: {
+          200: { description: "Recorded" },
+          404: err("No such video"),
+        },
+      },
+      delete: {
+        tags: ["History"],
+        summary: "Remove one video from your history",
+        security: secured,
+        parameters: [idParam("videoId", "Video id")],
+        responses: { 200: { description: "Removed" } },
       },
     },
   },
@@ -475,6 +783,7 @@ export const openapi = {
           img: { type: "string" },
           subscribers: { type: "integer" },
           subscribedUsers: { type: "array", items: id },
+          about: { type: "string" },
           fromGoogle: { type: "boolean" },
           createdAt: { type: "string", format: "date-time" },
         },
@@ -485,6 +794,7 @@ export const openapi = {
           _id: id,
           name: { type: "string" },
           img: { type: "string" },
+          about: { type: "string" },
           subscribers: { type: "integer" },
           createdAt: { type: "string", format: "date-time" },
         },
@@ -495,8 +805,12 @@ export const openapi = {
       },
       VideoInput: {
         type: "object",
-        required: ["title", "description", "imgUrl", "videoUrl"],
+        required: ["title", "description"],
+        description:
+          "Send videoKey and imgKey (from /uploads) or videoUrl and imgUrl.",
         properties: {
+          videoKey: { type: "string", example: "videos/<userId>/<uuid>.mp4" },
+          imgKey: { type: "string", example: "images/<userId>/<uuid>.jpg" },
           title: { type: "string", maxLength: 150 },
           description: { type: "string", maxLength: 5000 },
           imgUrl: {
@@ -535,6 +849,27 @@ export const openapi = {
           videoId: id,
           desc: { type: "string" },
           createdAt: { type: "string", format: "date-time" },
+          editedAt: { type: "string", format: "date-time" },
+          parentId: {
+            type: "string",
+            nullable: true,
+            description: "Set on replies",
+          },
+          likeCount: { type: "integer" },
+          liked: {
+            type: "boolean",
+            description: "Whether the caller liked it (false when signed out)",
+          },
+          replyCount: { type: "integer" },
+        },
+      },
+      Upload: {
+        type: "object",
+        properties: {
+          key: { type: "string" },
+          url: { type: "string", format: "uri" },
+          size: { type: "integer" },
+          type: { type: "string", example: "video/mp4" },
         },
       },
     },

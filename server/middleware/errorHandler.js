@@ -22,6 +22,12 @@ export const errorHandler = (err, req, res, _next) => {
     status = 409;
     const field = Object.keys(err.keyPattern || err.keyValue || {})[0];
     message = field ? `That ${field} is already taken` : "Duplicate value";
+  } else if (err.name === "MulterError") {
+    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "File is too large"
+        : "Invalid upload request";
   } else if (err.type === "entity.parse.failed") {
     status = 400;
     message = "Malformed JSON body";

@@ -24,6 +24,11 @@ export default function UserMenu() {
     };
   }, [open]);
 
+  const go = (path) => {
+    setOpen(false);
+    navigate(path);
+  };
+
   const logout = async () => {
     setOpen(false);
     await signOut();
@@ -55,6 +60,40 @@ export default function UserMenu() {
               <strong>{user.name}</strong>
               <span>{user.email}</span>
             </div>
+          )}
+          {user && (
+            <>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => go(`/channel/${user._id}`)}
+              >
+                <Icon name="channel" size={20} />
+                Your channel
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => go("/manage")}
+              >
+                <Icon name="grid" size={20} />
+                Manage videos
+              </button>
+            </>
+          )}
+          <button type="button" role="menuitem" onClick={() => go("/history")}>
+            <Icon name="history" size={20} />
+            History
+          </button>
+          {user && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => go("/settings")}
+            >
+              <Icon name="settings" size={20} />
+              Settings
+            </button>
           )}
           <button type="button" role="menuitem" onClick={toggleTheme}>
             <Icon name={theme === "dark" ? "sun" : "moon"} size={20} />

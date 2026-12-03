@@ -8,7 +8,11 @@ const Watch = lazy(() => import("./pages/Watch"));
 const Search = lazy(() => import("./pages/Search"));
 const Trending = lazy(() => import("./pages/Trending"));
 const Subscriptions = lazy(() => import("./pages/Subscriptions"));
-const ComingSoon = lazy(() => import("./pages/ComingSoon"));
+const Library = lazy(() => import("./pages/Library"));
+const History = lazy(() => import("./pages/History"));
+const Channel = lazy(() => import("./pages/Channel"));
+const Manage = lazy(() => import("./pages/Manage"));
+const Settings = lazy(() => import("./pages/Settings"));
 const SignIn = lazy(() => import("./pages/SignIn"));
 const SignUp = lazy(() => import("./pages/SignUp"));
 const Upload = lazy(() => import("./pages/Upload"));
@@ -22,8 +26,11 @@ export default function App() {
         <Route path="trending" element={<Trending />} />
         <Route path="trends" element={<Navigate to="/trending" replace />} />
         <Route path="subscriptions" element={<Subscriptions />} />
-        <Route path="library" element={<ComingSoon kind="library" />} />
-        <Route path="history" element={<ComingSoon kind="history" />} />
+        <Route path="library" element={<Library />} />
+        <Route path="history" element={<History />} />
+        <Route path="channel/:id" element={<Channel />} />
+        <Route path="manage" element={<Manage />} />
+        <Route path="settings" element={<Settings />} />
         <Route path="search" element={<Search />} />
         <Route path="video/:id" element={<Watch />} />
         <Route path="signin" element={<SignIn />} />

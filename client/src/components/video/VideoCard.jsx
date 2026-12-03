@@ -6,14 +6,23 @@ import Avatar from "../ui/Avatar";
 import Skeleton from "../ui/Skeleton";
 import Thumb from "./Thumb";
 
+// The whole card is clickable through the title link (see .card__link);
+// the channel avatar and name are separate links stacked above it.
 export default memo(function VideoCard({ video, eager = false }) {
   const channel = useChannel(video.userId);
   return (
-    <Link to={`/video/${video._id}`} className="card">
+    <div className="card">
       <Thumb video={video} eager={eager} />
       <div className="card__body">
         {channel ? (
-          <Avatar name={channel.name} src={channel.img} size={36} />
+          <Link
+            to={`/channel/${video.userId}`}
+            className="card__avatar"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            <Avatar name={channel.name} src={channel.img} size={36} />
+          </Link>
         ) : (
           <Skeleton
             width={36}
@@ -23,16 +32,26 @@ export default memo(function VideoCard({ video, eager = false }) {
           />
         )}
         <div className="card__text">
-          <h3 className="card__title clamp-2">{video.title}</h3>
+          <h3 className="card__title clamp-2">
+            <Link to={`/video/${video._id}`} className="card__link">
+              {video.title}
+            </Link>
+          </h3>
           <p className="card__meta">
-            {channel ? channel.name : <Skeleton width={90} height={12} />}
+            {channel ? (
+              <Link to={`/channel/${video.userId}`} className="chan-link">
+                {channel.name}
+              </Link>
+            ) : (
+              <Skeleton width={90} height={12} />
+            )}
           </p>
           <p className="card__meta">
             {formatViews(video.views)} · {timeAgo(video.createdAt)}
           </p>
         </div>
       </div>
-    </Link>
+    </div>
   );
 });
 

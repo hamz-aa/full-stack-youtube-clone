@@ -8,3 +8,4 @@ eslint.config.js
 Dockerfile
 .dockerignore
 *.log
+uploads

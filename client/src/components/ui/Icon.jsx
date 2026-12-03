@@ -25,6 +25,12 @@ const PATHS = {
   film: "M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4",
   upload: "M12 16V4M7 9l5-5 5 5M4 20h16",
   back: "M15 6l-6 6 6 6",
+  check: "M5 13l4 4L19 7",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  reply: "M9 14L4 9l5-5M4 9h9a7 7 0 0 1 7 7v3",
+  channel: "M4 5h16v11H4zM8 20h8M12 16v4",
 };
 
 const FILLED = {

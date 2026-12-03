@@ -5,6 +5,9 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { createError } from "../utils/httpError.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { paginate } from "../utils/pagination.js";
+import Save from "../models/Save.js";
+import HistoryEntry from "../models/HistoryEntry.js";
+import { keyKind, keyOwner, removeFiles, storage } from "../storage/index.js";
 
 // Loads a video and makes sure the caller owns it.
 const findOwned = async (req, action) => {
@@ -16,28 +19,98 @@ const findOwned = async (req, action) => {
   return video;
 };
 
+// Turns uploaded-file keys into URLs. A key must be of the right kind, belong
+// to the caller and point at a file that exists.
+const resolveKey = async (key, kind, userId, field) => {
+  if (keyKind(key) !== kind || keyOwner(key) !== userId) {
+    throw createError(400, "Validation failed", [
+      { path: `body.${field}`, message: "Unknown or foreign upload" },
+    ]);
+  }
+  if (!(await storage.exists(key))) {
+    throw createError(400, "Validation failed", [
+      { path: `body.${field}`, message: "Upload not found, upload it again" },
+    ]);
+  }
+  return storage.url(key);
+};
+
+const withMedia = async (body, userId) => {
+  const data = { ...body };
+  if (data.videoKey) {
+    data.videoUrl = await resolveKey(
+      data.videoKey,
+      "video",
+      userId,
+      "videoKey"
+    );
+  }
+  if (data.imgKey) {
+    data.imgUrl = await resolveKey(data.imgKey, "image", userId, "imgKey");
+  }
+  return data;
+};
+
 export const addVideo = asyncHandler(async (req, res) => {
-  const video = await Video.create({ ...req.body, userId: req.user.id });
+  const data = await withMedia(req.body, req.user.id);
+  const video = await Video.create({ ...data, userId: req.user.id });
   res.status(201).json(video);
 });
 
 export const updateVideo = asyncHandler(async (req, res) => {
-  await findOwned(req, "update");
-  const video = await Video.findByIdAndUpdate(
-    req.params.id,
-    { $set: req.body },
-    { returnDocument: "after", runValidators: true }
-  );
+  const current = await findOwned(req, "update");
+  const data = await withMedia(req.body, req.user.id);
+  const update = { $set: data };
+  // A new external thumbnail URL replaces an uploaded one.
+  if (data.imgUrl && !data.imgKey) update.$unset = { imgKey: 1 };
+  const video = await Video.findByIdAndUpdate(req.params.id, update, {
+    returnDocument: "after",
+    runValidators: true,
+  });
+  if (current.imgKey && current.imgKey !== video.imgKey) {
+    await removeFiles(current.imgKey);
+  }
   res.status(200).json(video);
 });
 
 export const deleteVideo = asyncHandler(async (req, res) => {
-  await findOwned(req, "delete");
+  const video = await findOwned(req, "delete");
+  const id = req.params.id;
   await Promise.all([
-    Video.findByIdAndDelete(req.params.id),
-    Comment.deleteMany({ videoId: req.params.id }),
+    Video.findByIdAndDelete(id),
+    Comment.deleteMany({ videoId: id }),
+    Save.deleteMany({ videoId: id }),
+    HistoryEntry.deleteMany({ videoId: id }),
   ]);
+  await removeFiles(video.videoKey, video.imgKey);
   res.status(200).json({ message: "Video deleted successfully!" });
+});
+
+// The caller's own uploads, newest first.
+export const mine = asyncHandler(async (req, res) => {
+  const { skip, limit } = paginate(req.valid.query);
+  const videos = await Video.find({ userId: req.user.id })
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+  res.status(200).json(videos);
+});
+
+// A channel's videos, newest or most viewed first.
+export const byUser = asyncHandler(async (req, res) => {
+  const { sort, ...page } = req.valid.query;
+  const { skip, limit } = paginate(page);
+  const order =
+    sort === "popular"
+      ? { views: -1, createdAt: -1, _id: -1 }
+      : { createdAt: -1, _id: -1 };
+  const videos = await Video.find({ userId: req.params.id })
+    .sort(order)
+    .skip(skip)
+    .limit(limit)
+    .lean();
+  res.status(200).json(videos);
 });
 
 export const getVideo = asyncHandler(async (req, res) => {

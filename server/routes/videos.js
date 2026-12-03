@@ -2,11 +2,13 @@ import express from "express";
 import {
   addVideo,
   addView,
+  byUser,
   deleteVideo,
   getBySearch,
   getByTags,
   getVideo,
   latest,
+  mine,
   random,
   subscribed,
   trend,
@@ -22,6 +24,7 @@ import {
   searchQuery,
   tagsQuery,
   updateVideoBody,
+  userVideosQuery,
 } from "../validators/video.js";
 
 const router = express.Router();
@@ -35,6 +38,12 @@ router.put(
 );
 router.delete("/:id", requireAuth, validate({ params: idParams }), deleteVideo);
 
+router.get("/mine", requireAuth, validate({ query: feedQuery }), mine);
+router.get(
+  "/user/:id",
+  validate({ params: idParams, query: userVideosQuery }),
+  byUser
+);
 router.get("/find/:id", validate({ params: idParams }), getVideo);
 router.put("/view/:id", validate({ params: idParams }), viewLimiter, addView);
 

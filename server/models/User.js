@@ -22,6 +22,9 @@ const UserSchema = new mongoose.Schema(
     },
     password: { type: String, select: false },
     img: { type: String },
+    // Storage key of an uploaded avatar (lets the old file be removed).
+    imgKey: { type: String },
+    about: { type: String, trim: true, maxlength: 500, default: "" },
     subscribers: { type: Number, default: 0, min: 0 },
     subscribedUsers: { type: [String], default: [] },
     fromGoogle: { type: Boolean, default: false },
@@ -34,6 +37,7 @@ const UserSchema = new mongoose.Schema(
       transform: (_doc, ret) => {
         delete ret.password;
         delete ret.tokenVersion;
+        delete ret.imgKey;
         delete ret.__v;
         return ret;
       },
@@ -44,6 +48,6 @@ const UserSchema = new mongoose.Schema(
 UserSchema.index({ name: 1 }, { unique: true, collation: NAME_COLLATION });
 
 // Fields anyone may see about a user.
-export const PUBLIC_FIELDS = "name img subscribers createdAt";
+export const PUBLIC_FIELDS = "name img about subscribers createdAt";
 
 export default mongoose.model("User", UserSchema);

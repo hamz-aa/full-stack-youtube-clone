@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useToast } from "../../context/ToastContext";
+import useSaved from "../../hooks/useSaved";
 import useChannel from "../../hooks/useChannel";
 import { formatViews, gradientFor, timeAgo } from "../../utils/format";
 import { formatDuration } from "../../utils/format";
@@ -10,7 +10,7 @@ import Skeleton from "../ui/Skeleton";
 
 export function Hero({ video }) {
   const channel = useChannel(video.userId);
-  const { notify } = useToast();
+  const { saved, toggle } = useSaved(video._id);
   const [failed, setFailed] = useState(false);
   return (
     <section className="hero" aria-label="Featured">
@@ -52,14 +52,8 @@ export function Hero({ video }) {
           <Button to={`/video/${video._id}`} size="lg">
             Watch now
           </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() =>
-              notify("Saving is coming soon, along with your Library.")
-            }
-          >
-            Save for later
+          <Button variant="outline" size="lg" pressed={saved} onClick={toggle}>
+            {saved ? "Saved" : "Save for later"}
           </Button>
         </div>
       </div>

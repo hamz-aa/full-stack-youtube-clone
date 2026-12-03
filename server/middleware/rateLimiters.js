@@ -26,3 +26,6 @@ export const viewLimiter = make({
   keyGenerator: (req) => `${req.ip}:${req.params.id}`,
   validate: { keyGeneratorIpFallback: false },
 });
+
+// File uploads are expensive: cap them per client.
+export const uploadLimiter = make({ windowMs: 60 * 60 * 1000, limit: 40 });

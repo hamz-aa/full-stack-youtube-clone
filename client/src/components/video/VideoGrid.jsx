@@ -10,6 +10,8 @@ export default function VideoGrid({
   feed,
   empty,
   rows = false,
+  renderItem,
+  groupBy,
   skeletons = rows ? 5 : 9,
 }) {
   const { items, status, hasMore, loadingMore, loadMore, retry } = feed;
@@ -43,25 +45,63 @@ export default function VideoGrid({
   if (status === "error") return <ErrorState onRetry={retry} />;
   if (!items.length) return empty;
 
+  const renderOne = (v, i) =>
+    renderItem ? (
+      renderItem(v)
+    ) : rows ? (
+      <VideoRow key={v._id} video={v} />
+    ) : (
+      <VideoCard key={v._id} video={v} eager={i < 2} />
+    );
+
+  // Optional sections, e.g. history by day. Items arrive in display order.
+  const groups = groupBy
+    ? items.reduce((acc, v) => {
+        const label = groupBy(v);
+        const last = acc[acc.length - 1];
+        if (last?.label === label) last.items.push(v);
+        else acc.push({ label, items: [v] });
+        return acc;
+      }, [])
+    : null;
+
+  const skeletonsMore = loadingMore && (
+    <div className="stack">
+      {Array.from({ length: 3 }, (_, i) =>
+        rows ? (
+          <VideoRowSkeleton key={`s${i}`} />
+        ) : (
+          <VideoCardSkeleton key={`s${i}`} />
+        )
+      )}
+    </div>
+  );
+
   return (
     <>
-      <div className={rows ? "stack stack--rows" : "feed-grid"}>
-        {items.map((v, i) =>
-          rows ? (
-            <VideoRow key={v._id} video={v} />
-          ) : (
-            <VideoCard key={v._id} video={v} eager={i < 2} />
-          )
-        )}
-        {loadingMore &&
-          Array.from({ length: 3 }, (_, i) =>
-            rows ? (
-              <VideoRowSkeleton key={`s${i}`} />
-            ) : (
-              <VideoCardSkeleton key={`s${i}`} />
-            )
-          )}
-      </div>
+      {groups ? (
+        <div className="stack stack--groups">
+          {groups.map((g) => (
+            <section key={g.label} aria-label={g.label} className="group">
+              <h2 className="group__title">{g.label}</h2>
+              <div className="stack stack--rows">{g.items.map(renderOne)}</div>
+            </section>
+          ))}
+          {skeletonsMore}
+        </div>
+      ) : (
+        <div className={rows ? "stack stack--rows" : "feed-grid"}>
+          {items.map(renderOne)}
+          {loadingMore &&
+            Array.from({ length: 3 }, (_, i) =>
+              rows ? (
+                <VideoRowSkeleton key={`s${i}`} />
+              ) : (
+                <VideoCardSkeleton key={`s${i}`} />
+              )
+            )}
+        </div>
+      )}
       {hasMore && (
         <div ref={sentinel} className="feed-more">
           <Button variant="outline" onClick={loadMore} disabled={loadingMore}>
