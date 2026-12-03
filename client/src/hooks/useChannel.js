@@ -16,7 +16,7 @@ export const loadChannel = (id) => {
     entry.promise = api
       .get(`/users/find/${id}`)
       .then((res) => res.data)
-      .catch(() => ({ ...FALLBACK, _id: id }))
+      .catch(() => ({ ...FALLBACK, _id: id, missing: true }))
       .then((data) => {
         entry.data = data;
         notify();

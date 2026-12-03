@@ -10,7 +10,7 @@ function Following({ id }) {
   const channel = useChannel(id);
   if (!channel) return null;
   return (
-    <Link to="/subscriptions" className="nav__item nav__item--channel">
+    <Link to={`/channel/${id}`} className="nav__item nav__item--channel">
       <Avatar name={channel.name} src={channel.img} size={28} />
       <span className="nav__label">{channel.name}</span>
     </Link>
