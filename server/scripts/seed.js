@@ -1,6 +1,7 @@
 // Demo data for local development.
 //
-//   npm run seed        add demo users, videos, comments and subscriptions
+//   npm run seed        add demo users, videos, comments (with replies and
+//                       likes), subscriptions, saved videos and history
 //                       (idempotent: running it again changes nothing)
 //   npm run seed:reset  wipe users, videos and comments, then seed again
 //
@@ -12,6 +13,8 @@ import { env } from "../config/env.js";
 import User from "../models/User.js";
 import Video from "../models/Video.js";
 import Comment from "../models/Comment.js";
+import Save from "../models/Save.js";
+import HistoryEntry from "../models/HistoryEntry.js";
 
 export const DEMO_PASSWORD = "Kinora123!";
 const DAY = 24 * 60 * 60 * 1000;
@@ -262,6 +265,8 @@ export async function seed({ reset = false } = {}) {
       User.deleteMany({}),
       Video.deleteMany({}),
       Comment.deleteMany({}),
+      Save.deleteMany({}),
+      HistoryEntry.deleteMany({}),
     ]);
   }
 
@@ -342,6 +347,86 @@ export async function seed({ reset = false } = {}) {
   }
   await Comment.bulkWrite(commentOps, { timestamps: false });
 
+  // Replies (one level) and comment likes, keyed like the comments.
+  const REPLIES = [
+    "Agreed, that part got me too.",
+    "Thanks for watching!",
+    "Same here, watched it twice.",
+    "Good point, I had not thought of that.",
+    "Glad you liked it, more coming soon.",
+  ];
+  const tops = await Comment.find({
+    userId: { $in: ids },
+    videoId: { $in: videos.map((v) => String(v._id)) },
+    parentId: null,
+  }).sort({ createdAt: 1 });
+  const replyOps = [];
+  const likeOps = [];
+  const rrand = rng(11);
+  for (const c of tops) {
+    if (rrand() < 0.45) {
+      const others = ids.filter((id) => id !== c.userId);
+      const n = 1 + Math.floor(rrand() * 2);
+      for (let k = 0; k < n; k++) {
+        const author = others[Math.floor(rrand() * others.length)];
+        const desc = REPLIES[Math.floor(rrand() * REPLIES.length)];
+        const at = new Date(c.createdAt.getTime() + (k + 1) * 3_600_000);
+        replyOps.push({
+          updateOne: {
+            filter: { userId: author, parentId: String(c._id), desc },
+            update: {
+              $setOnInsert: {
+                videoId: c.videoId,
+                createdAt: at,
+                updatedAt: at,
+              },
+            },
+            upsert: true,
+          },
+        });
+      }
+    }
+    const likers = ids.filter((id) => id !== c.userId && rrand() < 0.35);
+    if (likers.length) {
+      likeOps.push({
+        updateOne: {
+          filter: { _id: c._id },
+          update: { $addToSet: { likes: { $each: likers } } },
+        },
+      });
+    }
+  }
+  if (replyOps.length) await Comment.bulkWrite(replyOps, { timestamps: false });
+  if (likeOps.length) await Comment.bulkWrite(likeOps, { timestamps: false });
+
+  // Saved videos and watch history for the demo user (others' videos only).
+  const demoId = ids[0];
+  const others = videos.filter((v) => v.userId !== demoId);
+  const saved = others.filter((_v, i) => i % 4 === 0).slice(0, 6);
+  await Save.bulkWrite(
+    saved.map((v, i) => ({
+      updateOne: {
+        filter: { userId: demoId, videoId: String(v._id) },
+        update: {
+          $setOnInsert: { createdAt: new Date(now - (i + 1) * DAY * 0.7) },
+        },
+        upsert: true,
+      },
+    }))
+  );
+  // Watch times spread over today, yesterday and earlier days.
+  const watched = others.filter((_v, i) => i % 3 === 1).slice(0, 9);
+  const offsets = [1, 3, 5, 26, 30, 50, 76, 100, 150].map((h) => h * 3_600_000);
+  await HistoryEntry.bulkWrite(
+    watched.map((v, i) => ({
+      updateOne: {
+        filter: { userId: demoId, videoId: String(v._id) },
+        update: { $setOnInsert: { watchedAt: new Date(now - offsets[i]) } },
+        upsert: true,
+      },
+    }))
+  );
+
   // Subscriptions: user i follows the next few channels; counts are derived.
   const subs = ids.map((_id, i) =>
     [1, 2, 3].map((o) => ids[(i + o) % ids.length])
@@ -373,6 +458,9 @@ export async function seed({ reset = false } = {}) {
     users: await User.countDocuments(),
     videos: await Video.countDocuments(),
     comments: await Comment.countDocuments(),
+    replies: await Comment.countDocuments({ parentId: { $ne: null } }),
+    saved: await Save.countDocuments(),
+    history: await HistoryEntry.countDocuments(),
   };
 }
 
@@ -382,7 +470,10 @@ if (process.argv[1]?.endsWith("seed.js")) {
   try {
     await mongoose.connect(env.MONGO, { serverSelectionTimeoutMS: 5000 });
     const dbName = mongoose.connection.name;
-    if (reset) console.log(`Wiping users, videos and comments in "${dbName}"`);
+    if (reset)
+      console.log(
+        `Wiping users, videos, comments, saves and history in "${dbName}"`
+      );
     const counts = await seed({ reset });
     console.log(`Seeded "${dbName}":`, counts);
     console.log(`Demo login: demo / ${DEMO_PASSWORD}`);
