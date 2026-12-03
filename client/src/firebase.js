@@ -1,18 +1,10 @@
 // Firebase is optional and loaded lazily: without VITE_FIREBASE_* values it is
 // never downloaded, Google sign-in and file uploads stay disabled, and the
 // rest of the app works.
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
+import { config } from "./config";
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
-);
+const firebaseConfig = config.firebase;
+export const isFirebaseConfigured = config.firebaseConfigured;
 
 let appPromise;
 export const getFirebaseApp = () => {

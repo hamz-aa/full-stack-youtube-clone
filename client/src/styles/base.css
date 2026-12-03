@@ -190,3 +190,25 @@ svg {
     animation: none;
   }
 }
+
+/* Fatal screens (error boundary, invalid config): no app shell available. */
+.fatal {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  color: var(--text);
+}
+.fatal h1 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display, inherit);
+}
+.fatal a,
+.fatal button {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}

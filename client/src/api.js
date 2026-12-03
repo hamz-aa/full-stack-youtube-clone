@@ -1,12 +1,13 @@
 import axios from "axios";
+import { config } from "./config";
 
 // Single axios instance for all API calls.
-// VITE_API_URL should include the /api prefix, e.g. http://localhost:8080/api
+// config.apiUrl (VITE_API_URL) includes the /api prefix, e.g. http://localhost:8080/api
 //
 // The short-lived access token lives only in memory (never localStorage).
 // The refresh token is an httpOnly cookie managed by the server.
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: config.apiUrl,
   withCredentials: true,
 });
 

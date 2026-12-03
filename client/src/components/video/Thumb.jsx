@@ -13,7 +13,7 @@ export default memo(function Thumb({ video, eager = false, small = false }) {
           width="640"
           height="360"
           loading={eager ? "eager" : "lazy"}
-          fetchpriority={eager ? "high" : undefined}
+          fetchPriority={eager ? "high" : undefined}
           decoding="async"
           onError={() => setFailed(true)}
         />

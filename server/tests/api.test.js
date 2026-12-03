@@ -1,6 +1,7 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
+import { sanitize } from "../middleware/sanitize.js";
 
 const app = createApp();
 const PASSWORD = "Passw0rd123";
@@ -247,5 +248,38 @@ describe("videos and comments", () => {
 
     const c2 = (await add()).body;
     expect((await del(c2, owner)).status).toBe(200);
+  });
+});
+
+describe("production behavior", () => {
+  it("echoes a safe X-Request-Id and generates one otherwise", async () => {
+    const given = await request(app)
+      .get("/health")
+      .set("X-Request-Id", "trace-abc-12345");
+    expect(given.headers["x-request-id"]).toBe("trace-abc-12345");
+
+    const bad = await request(app).get("/health").set("X-Request-Id", "no way");
+    expect(bad.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("serves the OpenAPI spec and docs, compressed", async () => {
+    const spec = await request(app)
+      .get("/api/openapi.json")
+      .set("Accept-Encoding", "gzip");
+    expect(spec.status).toBe(200);
+    expect(spec.headers["content-encoding"]).toBe("gzip");
+    expect(spec.body.openapi).toMatch(/^3\./);
+    expect((await request(app).get("/api/docs/")).status).toBe(200);
+  });
+
+  it("sanitize removes operator and dotted keys in place", () => {
+    const req = {
+      body: { name: "a", $where: "x", nested: { $gt: 1, ok: 2, "a.b": 3 } },
+      query: { q: "x", $ne: "1" },
+      params: {},
+    };
+    sanitize(req, {}, () => {});
+    expect(req.body).toEqual({ name: "a", nested: { ok: 2 } });
+    expect(req.query).toEqual({ q: "x" });
   });
 });

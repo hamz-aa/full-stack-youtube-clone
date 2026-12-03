@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const VideoSchema = new mongoose.Schema(
   {
-    userId: { type: String, required: true, index: true },
+    userId: { type: String, required: true },
     title: { type: String, required: true, trim: true, maxlength: 150 },
     description: { type: String, required: true, maxlength: 5000 },
     imgUrl: { type: String, required: true },
@@ -17,7 +17,10 @@ const VideoSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-VideoSchema.index({ views: -1 });
+// Channel pages and the subscriptions feed: a user's videos, newest first.
+VideoSchema.index({ userId: 1, createdAt: -1 });
+// Trending feed.
+VideoSchema.index({ views: -1, createdAt: -1 });
 VideoSchema.index({ createdAt: -1 });
 
 export default mongoose.model("Video", VideoSchema);

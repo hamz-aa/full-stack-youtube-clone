@@ -8,17 +8,21 @@
   },
   "scripts": {
     "install:all": "npm ci && npm ci --prefix client && npm ci --prefix server",
-    "db:up": "docker compose up -d",
-    "db:down": "docker compose down",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d",
+    "db:down": "docker compose -f docker-compose.dev.yml down",
     "dev": "concurrently -n server,client -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "lint": "npm run lint --prefix client && npm run lint --prefix server",
     "build": "npm run build --prefix client",
     "format": "prettier --write \"client/src/**/*.{js,jsx,css}\" \"client/*.{js,cjs,html}\" \"server/**/*.{js,cjs}\"",
     "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"client/*.{js,cjs,html}\" \"server/**/*.{js,cjs}\"",
-    "test": "npm test --prefix server && npm test --prefix client"
+    "test": "npm test --prefix server && npm test --prefix client",
+    "seed": "npm run seed --prefix server",
+    "seed:reset": "npm run seed:reset --prefix server",
+    "docker:up": "docker compose up --build",
+    "docker:seed": "docker compose exec -e SEED_ALLOW_PRODUCTION=1 server node scripts/seed.js"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0",
-    "prettier": "^3.3.3"
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.1"
   }
 }

@@ -1,0 +1,10 @@
+node_modules
+.env
+.env.*
+!.env.example
+tests
+vitest.config.js
+eslint.config.js
+Dockerfile
+.dockerignore
+*.log

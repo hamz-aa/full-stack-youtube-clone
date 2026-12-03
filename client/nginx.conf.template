@@ -1,0 +1,61 @@
+# ${API_UPSTREAM} is filled in from the container environment at startup.
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  gzip on;
+  gzip_vary on;
+  gzip_comp_level 6;
+  gzip_min_length 256;
+  gzip_types text/plain text/css application/javascript application/json
+             application/manifest+json image/svg+xml;
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "SAMEORIGIN" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+  location = /healthz {
+    access_log off;
+    default_type text/plain;
+    return 200 "ok";
+  }
+
+  # Same-origin API: the browser talks only to this server, so cookies are
+  # first-party and no CORS is involved. Resolved at request time so nginx
+  # still starts when the API is not up yet.
+  location /api/ {
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $api ${API_UPSTREAM};
+    proxy_pass $api;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  # Hashed build output (name-<hash>.ext) never changes: cache for a year.
+  location ~* "^/assets/.+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$" {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    add_header X-Content-Type-Options "nosniff" always;
+    try_files $uri =404;
+  }
+
+  # Other static files (icons, images): revalidate daily-ish.
+  location ~* \.(png|jpg|jpeg|svg|ico|webmanifest|txt)$ {
+    add_header Cache-Control "public, max-age=86400";
+    add_header X-Content-Type-Options "nosniff" always;
+  }
+
+  # The HTML shell must always be revalidated so new deploys are picked up.
+  location = /index.html {
+    add_header Cache-Control "no-cache";
+    add_header X-Content-Type-Options "nosniff" always;
+  }
+
+  # SPA fallback for client-side routes.
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}

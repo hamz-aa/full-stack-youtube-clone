@@ -34,6 +34,43 @@
         }
       } catch (e) {}
     </script>
+    <script>
+      // Home only: start the featured-video request and its image download as
+      // soon as the HTML is parsed, in parallel with the JS bundle. The app
+      // picks the result up from window.__kinoraHero (see src/prefetch.js).
+      (function () {
+        try {
+          var api = "%VITE_API_URL%";
+          if (
+            api.charAt(0) === "%" ||
+            location.pathname !== "/" ||
+            location.search
+          )
+            return;
+          window.__kinoraHero = fetch(
+            api.replace(/\/+$/, "") + "/videos/trend?limit=1"
+          )
+            .then(function (r) {
+              return r.ok ? r.json() : null;
+            })
+            .then(function (list) {
+              var v = list && list[0];
+              if (v && /^https?:/.test(v.imgUrl)) {
+                var l = document.createElement("link");
+                l.rel = "preload";
+                l.as = "image";
+                l.href = v.imgUrl;
+                l.setAttribute("fetchpriority", "high");
+                document.head.appendChild(l);
+              }
+              return list;
+            })
+            .catch(function () {
+              return null;
+            });
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

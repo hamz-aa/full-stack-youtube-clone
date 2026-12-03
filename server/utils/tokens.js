@@ -30,7 +30,8 @@ export const verifyRefreshToken = (token) =>
 
 const cookieBase = () => ({
   httpOnly: true,
-  secure: env.isProd,
+  secure: env.cookieSecure,
+  ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   sameSite: env.COOKIE_SAMESITE,
   path: REFRESH_COOKIE_PATH,
 });

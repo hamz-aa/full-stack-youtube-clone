@@ -20,7 +20,7 @@ export const update = asyncHandler(async (req, res) => {
   }
 
   const user = await User.findByIdAndUpdate(req.params.id, update, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   });
   if (!user) throw createError(404, "User not found!");
@@ -59,7 +59,7 @@ export const deleteUser = asyncHandler(async (req, res) => {
 });
 
 export const getUser = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.params.id).select(PUBLIC_FIELDS);
+  const user = await User.findById(req.params.id).select(PUBLIC_FIELDS).lean();
   if (!user) throw createError(404, "User not found!");
   res.status(200).json(user);
 });
@@ -105,7 +105,7 @@ const react = (add, remove) =>
     const video = await Video.findByIdAndUpdate(
       req.params.videoId,
       { $addToSet: { [add]: id }, $pull: { [remove]: id } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!video) throw createError(404, "Video not found!");
     res.status(200).json({ likes: video.likes, dislikes: video.dislikes });
@@ -119,7 +119,7 @@ export const unreact = asyncHandler(async (req, res) => {
   const video = await Video.findByIdAndUpdate(
     req.params.videoId,
     { $pull: { likes: id, dislikes: id } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!video) throw createError(404, "Video not found!");
   res.status(200).json({ likes: video.likes, dislikes: video.dislikes });
