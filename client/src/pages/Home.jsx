@@ -9,6 +9,7 @@ import VideoGrid from "../components/video/VideoGrid";
 import useApi from "../hooks/useApi";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import useFeed from "../hooks/useFeed";
+import { takeHeroPrefetch } from "../prefetch";
 import "./pages.css";
 
 const CATEGORIES = [
@@ -30,15 +31,13 @@ export default function Home() {
     ) ?? "All";
   const all = selected === "All";
 
-  const hero = useApi(
-    () =>
-      all
-        ? api
-            .get("/videos/trend", { params: { limit: 1 } })
-            .then((r) => r.data[0] ?? null)
-        : Promise.resolve(null),
-    all
-  );
+  const hero = useApi(async () => {
+    if (!all) return null;
+    const list =
+      (await takeHeroPrefetch()) ??
+      (await api.get("/videos/trend", { params: { limit: 1 } })).data;
+    return list[0] ?? null;
+  }, all);
 
   const feed = useFeed(
     (page, limit) =>

@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "size": "node scripts/bundle-size.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
