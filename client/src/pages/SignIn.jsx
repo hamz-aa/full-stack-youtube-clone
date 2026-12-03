@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import api, { setAccessToken } from "../api";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
@@ -55,6 +54,11 @@ const Button = styled.button`
   color: ${({ theme }) => theme.textSoft};
 `;
 
+const ErrorText = styled.p`
+  color: #ff6b6b;
+  font-size: 13px;
+`;
+
 const More = styled.div`
   display: flex;
   font-size: 12px;
@@ -71,22 +75,48 @@ const Link = styled.span`
 
 const SignIn = () => {
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [signupName, setSignupName] = useState("");
+  const [email, setEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [error, setError] = useState("");
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+  const signIn = async (credentials) => {
     dispatch(loginStart());
     try {
-      const res = await api.post("/auth/signin", { name, password });
+      const res = await api.post("/auth/signin", credentials);
       setAccessToken(res.data.accessToken);
       dispatch(loginSuccess(res.data.user));
       navigate("/");
-    } catch (error) {
+    } catch (err) {
       dispatch(loginFailure());
+      setError(err.response?.data?.message || "Sign in failed");
     }
+  };
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    setError("");
+    signIn({ name, password });
+  };
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+      await api.post("/auth/signup", {
+        name: signupName,
+        email,
+        password: signupPassword,
+      });
+    } catch (err) {
+      setError(err.response?.data?.message || "Sign up failed");
+      return;
+    }
+    // Signup does not start a session, so sign in with the new account.
+    signIn({ name: signupName, password: signupPassword });
   };
 
   const signInWithGoogle = async () => {
@@ -100,8 +130,9 @@ const SignIn = () => {
         dispatch(loginSuccess(server.data.user));
         navigate("/");
       })
-      .catch((err) => {
+      .catch(() => {
         dispatch(loginFailure());
+        setError("Google sign-in failed");
       });
   };
 
@@ -110,14 +141,17 @@ const SignIn = () => {
       <Wrapper>
         <Title>Sign In</Title>
         <SubTitle>to Continue to UTube</SubTitle>
+        {error && <ErrorText role="alert">{error}</ErrorText>}
         <Input
           placeholder="username"
           onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleLogin(e)}
         />
         <Input
           placeholder="password"
           type="password"
           onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleLogin(e)}
         />
         <Button onClick={handleLogin}>Sign In</Button>
         <Title>or</Title>
@@ -131,19 +165,22 @@ const SignIn = () => {
         <Title>or</Title>
         <Input
           placeholder="username"
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => setSignupName(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSignup(e)}
         />
         <Input
           placeholder="email"
           type="email"
           onChange={(e) => setEmail(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSignup(e)}
         />
         <Input
           placeholder="password"
           type="password"
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => setSignupPassword(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSignup(e)}
         />
-        <Button>Sign Up</Button>
+        <Button onClick={handleSignup}>Sign Up</Button>
       </Wrapper>
       <More>
         English(USA)
