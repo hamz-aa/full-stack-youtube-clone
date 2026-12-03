@@ -36,11 +36,11 @@
 
 | Upload | Library | History |
 | --- | --- | --- |
-| ![Upload](docs/screenshots/upload-dark.jpg) | ![Library](docs/screenshots/library-dark.jpg) | ![History](docs/screenshots/history-dark.jpg) |
+| ![Upload](docs/screenshots/upload-light.jpg) | ![Library](docs/screenshots/library-light.jpg) | ![History](docs/screenshots/history-light.jpg) |
 
 | Channel | Manage videos | Settings |
 | --- | --- | --- |
-| ![Channel](docs/screenshots/channel-dark.jpg) | ![Manage videos](docs/screenshots/manage-dark.jpg) | ![Settings](docs/screenshots/settings-dark.jpg) |
+| ![Channel](docs/screenshots/channel-light.jpg) | ![Manage videos](docs/screenshots/manage-light.jpg) | ![Settings](docs/screenshots/settings-light.jpg) |
 
 ## Tech stack
 
