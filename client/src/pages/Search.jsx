@@ -16,11 +16,13 @@ const Search = () => {
 
   useEffect(() => {
     const fetchVideos = async () => {
-      const res = await api.get(`/videos/search${query}`, {
-        withCredentials: true,
-        credentials: "include",
-      });
-      setVideos(res.data);
+      try {
+        const res = await api.get(`/videos/search${query}`);
+        setVideos(res.data);
+      } catch (error) {
+        console.log(error);
+        setVideos([]);
+      }
     };
     fetchVideos();
   }, [query]);
