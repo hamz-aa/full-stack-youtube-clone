@@ -6,7 +6,7 @@ Kinora is a full-stack video sharing platform ("Stories, projected.") built with
 
 ## Tech stack
 
-- **Client:** React 18, Vite, Redux Toolkit (+ redux-persist), React Router, MUI, styled-components, axios
+- **Client:** React 18, Vite, React Router, axios, plain CSS with design tokens (dark and light themes), Vitest + Testing Library
 - **Server:** Node.js, Express, Mongoose, JWT (access token + httpOnly refresh cookie), bcryptjs, zod, helmet
 - **Database:** MongoDB (via Docker for local development)
 - **Optional:** Firebase (Google sign-in and file uploads), disabled until configured
@@ -46,7 +46,7 @@ Run from the repository root.
 | `npm run install:all`  | Clean install of root, client and server deps |
 | `npm run dev`          | Start server (nodemon) and client (Vite)      |
 | `npm run build`        | Production build of the client                |
-| `npm test`             | Server tests (in-memory MongoDB)              |
+| `npm test`             | Server tests (in-memory MongoDB) and client tests |
 | `npm run lint`         | ESLint for client and server                  |
 | `npm run format`       | Format the code with Prettier                 |
 | `npm run format:check` | Check formatting without writing              |
@@ -127,10 +127,26 @@ Hardening: helmet, strict CORS (`CLIENT_URL`, credentials), rate limits (stricte
 
 `npm test` runs the server tests (Vitest + supertest) against an in-memory MongoDB, never your Docker database. The first run downloads a MongoDB binary (a few hundred MB, cached afterwards).
 
+## Design and frontend
+
+The UI follows the Kinora design handoff in [`docs/design/kinora-design-handoff.md`](docs/design/kinora-design-handoff.md): cinematic dark theme by default, optional light theme (saved in `localStorage`), responsive from 320px up (bottom tab bar below 768px, icon rail up to 1099px, full sidebar above).
+
+```
+client/src/
+  styles/      design tokens (CSS variables) and base styles
+  components/  ui/ (Button, Chip, Avatar, Icon...), layout/ (shell), video/, watch/
+  pages/       one lazy-loaded chunk per screen
+  context/     auth, theme and toast providers
+  hooks/       data and UI hooks (feeds, channel cache, breakpoint, debounce)
+```
+
+Uploading needs real Firebase Storage keys; without them the Upload page shows a clear "turned off" message and Google sign-in stays disabled.
+
 ## Project structure
 
 ```
 client/   React app (Vite)
+docs/     Design handoff
 server/   Express API (config, routes, controllers, models, middleware, validators, utils, tests)
 docker-compose.yml   Local MongoDB
 ```

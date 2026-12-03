@@ -87,3 +87,8 @@
     display: inline-grid;
   }
 }
+.auth__top > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

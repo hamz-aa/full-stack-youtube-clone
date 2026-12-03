@@ -17,7 +17,7 @@ export function Hero({ video }) {
       <Link
         to={`/video/${video._id}`}
         className="hero__media"
-        aria-label={`Play ${video.title}`}
+        aria-label={`Play ${video.title}${video.duration > 0 ? `, ${formatDuration(video.duration)}` : ""}`}
         style={{ background: gradientFor(video._id) }}
       >
         {!failed && video.imgUrl && (
