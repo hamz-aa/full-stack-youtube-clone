@@ -1,0 +1,68 @@
+/* Design tokens. Dark is the default; light is switched with data-theme. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b10;
+  --surface: #14141c;
+  --raised: #1c1c27;
+  --text: #f3f3f7;
+  --text-soft: #c9c9d8;
+  --muted: #a0a0b4;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --accent: #ffb347;
+  --accent-2: #ff4d6d;
+  --accent-ink: #ffb347; /* accent used as text or icon color */
+  --on-accent: #1a0d04;
+  --focus: #ffb347;
+  --danger: #ff7a8c;
+  --scrim: rgba(11, 11, 16, 0.94);
+  --hover: #14141c;
+  --shadow-lift: 0 16px 32px rgba(0, 0, 0, 0.55);
+  --skeleton-a: #14141c;
+  --skeleton-b: #1f1f2c;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f7fa;
+  --surface: #ffffff;
+  --raised: #eeeef4;
+  --text: #14141c;
+  --text-soft: #3b3b4d;
+  --muted: #5b5b70;
+  --border: rgba(11, 11, 16, 0.1);
+  --border-strong: rgba(11, 11, 16, 0.22);
+  --accent: #ffb347;
+  --accent-2: #ff4d6d;
+  --accent-ink: #a15500;
+  --on-accent: #1a0d04;
+  --focus: #b25e00;
+  --danger: #c4203f;
+  --scrim: rgba(247, 247, 250, 0.94);
+  --hover: #eeeef4;
+  --shadow-lift: 0 16px 32px rgba(20, 20, 28, 0.18);
+  --skeleton-a: #eeeef4;
+  --skeleton-b: #e2e2ec;
+}
+
+:root {
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --radius-card: 16px;
+  --radius-panel: 18px;
+  --radius-hero: 28px;
+  --radius-player: 22px;
+  --pad-page: 16px;
+  --topbar-h: 64px;
+  --tabbar-h: 68px;
+  --rail-w: 72px;
+  --sidebar-w: 240px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --pad-page: 32px;
+    --topbar-h: 72px;
+  }
+}
