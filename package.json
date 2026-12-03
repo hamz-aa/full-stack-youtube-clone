@@ -17,7 +17,9 @@
     "format:check": "prettier --check \"client/src/**/*.{js,jsx,css}\" \"client/*.{js,cjs,html}\" \"server/**/*.{js,cjs}\"",
     "test": "npm test --prefix server && npm test --prefix client",
     "seed": "npm run seed --prefix server",
-    "seed:reset": "npm run seed:reset --prefix server"
+    "seed:reset": "npm run seed:reset --prefix server",
+    "docker:up": "docker compose up --build",
+    "docker:seed": "docker compose exec -e SEED_ALLOW_PRODUCTION=1 server node scripts/seed.js"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
