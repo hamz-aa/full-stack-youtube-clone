@@ -6,6 +6,7 @@
 //                                          store the temp file at `path` as `key`
 //   remove(key): Promise<void>             delete (missing files are fine)
 //   exists(key): Promise<boolean>
+//   list?(): Promise<{ key, mtimeMs }[]>   enables the unpublished-upload cleanup
 //   tmpDir?: string                        where uploads are buffered first
 //   middleware?(): express handler         serves files itself (local only)
 //

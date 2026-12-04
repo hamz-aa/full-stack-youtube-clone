@@ -55,7 +55,7 @@ Uploads work locally with no account: the API stores files on disk (`STORAGE_DRI
 | Amazon S3 (or S3-compatible) | `s3` | `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, optional `S3_ENDPOINT`, `S3_PUBLIC_URL` (CDN base) |
 | Firebase Storage | `firebase` | `FIREBASE_STORAGE_BUCKET` plus the `FIREBASE_*` service account values from step 5 |
 
-Until a cloud driver exists, a production deployment must mount a persistent disk or volume at `UPLOAD_DIR` and set `PUBLIC_URL` to the public origin of the API (the one that serves `/api/files`). Size limits: `MAX_VIDEO_MB` (default 200) and `MAX_IMAGE_MB` (default 5). If a proxy sits in front, raise its request body limit above `MAX_VIDEO_MB` (the bundled nginx config already does).
+Until a cloud driver exists, a production deployment must mount a persistent disk or volume at `UPLOAD_DIR` and set `PUBLIC_URL` to the public origin of the API (the one that serves `/api/files`). Uploads that never get published are removed after `UPLOAD_TTL_HOURS` (default 24) by a job that runs at start and every `CLEANUP_INTERVAL_MIN` (default 60); a cloud driver needs to implement `list()` for this to work. Size limits: `MAX_VIDEO_MB` (default 200) and `MAX_IMAGE_MB` (default 5). If a proxy sits in front, raise its request body limit above `MAX_VIDEO_MB` (the bundled nginx config already does).
 
 ## 5. Firebase (Google sign-in), optional
 

@@ -143,6 +143,7 @@ Validated at startup; the server exits with a clear message if something is wron
 | `UPLOAD_DIR` | Folder for local uploads (default `uploads`, git-ignored; a named volume in Docker) |
 | `PUBLIC_URL` | Public origin of the API, used in uploaded-file URLs (default `http://localhost:PORT`) |
 | `MAX_VIDEO_MB`, `MAX_IMAGE_MB` | Upload size limits (default 200 and 5) |
+| `UPLOAD_TTL_HOURS`, `CLEANUP_INTERVAL_MIN` | Unpublished uploads older than the TTL are deleted (default 24 h, checked every 60 min) |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Optional Firebase Admin credentials; without them `/api/auth/google` answers `503` |
 
 ### Client (`client/.env`, baked in at build time)

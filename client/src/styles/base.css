@@ -46,6 +46,8 @@ textarea {
 
 button {
   cursor: pointer;
+  background: none;
+  border: 0;
 }
 
 img,

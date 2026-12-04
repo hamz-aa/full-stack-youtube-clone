@@ -36,6 +36,10 @@ const schema = z.object({
   PUBLIC_URL: optionalString,
   MAX_VIDEO_MB: z.coerce.number().positive().max(2048).default(200),
   MAX_IMAGE_MB: z.coerce.number().positive().max(50).default(5),
+  // Uploaded files that no video or profile references are deleted after this
+  // many hours (cleanup runs at start and every CLEANUP_INTERVAL_MIN minutes).
+  UPLOAD_TTL_HOURS: z.coerce.number().positive().default(24),
+  CLEANUP_INTERVAL_MIN: z.coerce.number().positive().default(60),
   // Firebase Admin (optional): without these, /auth/google answers 503.
   FIREBASE_PROJECT_ID: optionalString,
   FIREBASE_CLIENT_EMAIL: optionalString,
@@ -102,6 +106,8 @@ export const env = {
   ),
   maxVideoBytes: Math.round(raw.MAX_VIDEO_MB * 1024 * 1024),
   maxImageBytes: Math.round(raw.MAX_IMAGE_MB * 1024 * 1024),
+  uploadTtlMs: Math.round(raw.UPLOAD_TTL_HOURS * 3600_000),
+  cleanupIntervalMs: Math.round(raw.CLEANUP_INTERVAL_MIN * 60_000),
   clientOrigins,
   isProd: raw.NODE_ENV === "production",
   isTest: raw.NODE_ENV === "test",

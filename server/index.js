@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { env } from "./config/env.js";
 import { createApp } from "./app.js";
+import { startCleanup } from "./services/cleanup.js";
 import { logger } from "./utils/logger.js";
 
 process.on("unhandledRejection", (reason) => {
@@ -23,12 +24,15 @@ const server = createApp().listen(env.PORT, () => {
   logger.info({ port: env.PORT, env: env.NODE_ENV }, "server listening");
 });
 
+const stopCleanup = startCleanup();
+
 // Graceful shutdown: stop accepting connections, let in-flight requests
 // finish, close MongoDB, then exit. A timer forces exit if something hangs.
 let shuttingDown = false;
 const shutdown = (signal) => {
   if (shuttingDown) return;
   shuttingDown = true;
+  stopCleanup();
   logger.info({ signal }, "shutting down");
 
   const force = setTimeout(() => {

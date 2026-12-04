@@ -48,6 +48,32 @@ export const createLocalStorage = ({ dir, publicUrl }) => {
       }
     },
 
+    // Every stored file (and any stale buffered upload under .tmp) with its
+    // age, so unpublished uploads can be found. Used by the cleanup job.
+    async list() {
+      const out = [];
+      const walk = async (rel) => {
+        let entries;
+        try {
+          entries = await fs.readdir(path.join(root, rel), {
+            withFileTypes: true,
+          });
+        } catch {
+          return;
+        }
+        for (const e of entries) {
+          const key = rel ? `${rel}/${e.name}` : e.name;
+          if (e.isDirectory()) await walk(key);
+          else {
+            const st = await fs.stat(path.join(root, key)).catch(() => null);
+            if (st) out.push({ key, mtimeMs: st.mtimeMs });
+          }
+        }
+      };
+      await walk("");
+      return out;
+    },
+
     // Optional: drivers backed by a CDN or bucket simply do not provide this.
     middleware: () =>
       express.static(root, {
